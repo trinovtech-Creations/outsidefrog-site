@@ -34,7 +34,7 @@
   const mat = OFM.deskMat(11.6, 8.4); mat.position.set(-0.9, 0, 2.2); S.add(mat);
 
   const kit = new THREE.Group(); kit.position.y = 0.02; S.add(kit);
-  const c = OFM.socoController({ breadboard: true, pins: true }); kit.add(c.group);
+  const c = OFM.socoController({ breadboard: true, pins: false }); kit.add(c.group);
   const hole = (col, row) => c.breadboard.userData.hole(col, row);
   const add = (o) => { c.group.add(o.group || o); return o; };
   const led = add(OFM.plugPart('led', { color: 'red' })); led.group.position.copy(hole(14, 2));

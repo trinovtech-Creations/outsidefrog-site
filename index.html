@@ -1,28 +1,136 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Outside Frog – Crafting Thinkers</title>
-    <meta name="description" content="Outside Frog is a research-driven education company. We build learning products that strengthen foundations and nurture curiosity: fufu and SoCo." />
-    <meta property="og:title" content="Outside Frog – Crafting Thinkers" />
-    <meta property="og:description" content="A research-driven education company. We build learning products that strengthen foundations and nurture curiosity." />
-    <!-- og:image: change this address when the site moves to its own domain -->
-    <meta property="og:image" content="https://trinovtech-creations.github.io/outsidefrog-site/media/home/film-cover.jpg" />
-    <link rel="icon" type="image/svg+xml" href="favicon-of.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-CVws215J.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/fufu-C3Dv1T6f.js">
-    <link rel="modulepreload" crossorigin href="./assets/FufuPage-CCJWUxB-.js">
-    <link rel="modulepreload" crossorigin href="./assets/SocoPage-Di1STTwT.js">
-    <link rel="stylesheet" crossorigin href="./assets/fufu-_WSqq7q6.css">
-    <link rel="stylesheet" crossorigin href="./assets/FufuPage-B9NO9stm.css">
-    <link rel="stylesheet" crossorigin href="./assets/SocoPage-K4zylOv1.css">
-    <link rel="stylesheet" crossorigin href="./assets/index-DDlbW8WY.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script>var q=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=(q?q==='dark':matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'</script>
+<title>Outside Frog – Crafting Thinkers</title>
+<meta name="description" content="Outside Frog is a research-driven education company. We build hands-on learning products, from reading and maths to coding and robotics. Designed for schools and grassroots communities worldwide." />
+<meta property="og:title" content="Outside Frog – Crafting Thinkers" />
+<meta property="og:description" content="A research-driven education company. We build hands-on learning products, from reading and maths to coding and robotics. Designed for schools and grassroots communities worldwide." />
+<!-- change this address when the site moves to its own domain -->
+<meta property="og:image" content="https://trinovtech-creations.github.io/outsidefrog-site/media/home/film-cover.jpg" />
+<link rel="icon" type="image/svg+xml" href="favicon-of.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+<!-- same style files as the current site -->
+<link rel="stylesheet" href="./assets/fufu-tjTzApfK.css">
+<link rel="stylesheet" href="./assets/FufuPage-B9NO9stm.css">
+<link rel="stylesheet" href="./assets/SocoPage-DTHTXe6-.css">
+<link rel="stylesheet" href="./assets/index-CdBH3ZZD.css">
+<style>
+.oh-logo{height:auto;flex:none}
+.oh-ph{position:relative;isolation:isolate;display:grid;place-items:center;align-content:center;gap:6px;padding:12px;text-align:center;color:#fff;background-size:cover;background-position:center;outline:3px dashed #ffffffb3;outline-offset:-12px}
+.oh-ph:before{content:"";position:absolute;inset:0;z-index:-1;background:#0d1226b8}
+.oh-ph i{display:grid;place-items:center;width:64px;height:64px;margin-bottom:6px;border-radius:50%;background:var(--tone)}
+.oh-ph i:after{content:"";margin-left:5px;border-left:18px solid #fff;border-block:11px solid transparent}
+.oh-ph b{font:600 1.25rem/1.2 var(--fu-round)}
+.oh-ph span{font-size:.9rem}
+.oh-film{padding-bottom:clamp(56px,7vw,96px);padding-top:clamp(56px,7vw,96px)}
+.oh-player{position:relative;max-width:1000px;margin-inline:auto;aspect-ratio:16/9;overflow:hidden;border-radius:clamp(20px,3vw,34px);background:#0d1226;box-shadow:0 44px 70px -48px #000}
+.oh-player video{display:block;width:100%;height:100%;object-fit:cover}
+.oh-cover{position:absolute;inset:0;display:grid;place-items:center;align-content:center;width:100%;border:0;padding:0;color:#fff;cursor:pointer}
+.oh-cover{background:linear-gradient(180deg,#0d122600 40%,#0d122699),url(media/home/film-cover.jpg) center/cover}
+.oh-cover i{display:grid;place-items:center;width:clamp(64px,8vw,96px);aspect-ratio:1;border-radius:50%;background:var(--fu-coral);box-shadow:0 7px 0 #a8432f;transition:translate .2s}
+.oh-cover:hover i{translate:0 -3px}
+.oh-cover i:after{content:"";margin-left:.35em;border-left:26px solid #fff;border-block:16px solid transparent}
+.oh-cover:focus-visible{outline:4px solid var(--fu-sun);outline-offset:-4px}
+[hidden]{display:none!important}
+.of-products .of-steps{margin-bottom:clamp(44px,6vw,76px)}
+.oh-line p{margin:0 auto;max-width:24ch;text-align:center;font:600 clamp(1.7rem,3.8vw,3rem)/1.2 var(--fu-round);letter-spacing:-.01em;text-wrap:balance}
+.fu-askcard>*{z-index:1}
+.fu-facts li:nth-child(4):before{background:var(--fu-coral)}
+.oh-film .fu-h2{text-align:center;max-width:none}
+.oh-film .fu-lead{margin:0 auto clamp(24px,3vw,40px);max-width:none;text-align:center;text-wrap:balance;font:500 clamp(1.2rem,2vw,1.6rem)/1.35 var(--fu-round)}
+.oh-reach{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:30px}
+.oh-reach .fu-btn--mail{--edge:#c9cfe0;color:#1b2440;background:#fff;font-size:1.15rem;padding:14px 24px}
+.of-foot__cols{grid-template-columns:repeat(2,auto)}
+@media (max-width:480px){.oh-reach .fu-btn{width:100%;font-size:1rem;padding-inline:14px}}
+.oh-ph.is-soon{outline:0}.oh-ph.is-soon span{opacity:.85}
+</style>
+<noscript><style>.fu-sect *{opacity:1!important}</style></noscript>
+</head>
+<body>
+<div id="root"><div class="of-page">
+<header class="of-head"><div class="of-head__in">
+<a class="of-brand" href="index.html" aria-label="Outside Frog, home"><svg class="oh-logo" width="44" viewBox="0 0 1175 932" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 931C1 931 1 777 1 590L1 250L7 248C97 227 197 205 318 179C459 149 493 142 552 130C572 125 594 121 600 120C607 118 641 111 676 104C710 97 743 90 748 89C752 88 777 83 802 77C854 66 997 34 1074 17C1141 2 1148 -0 1149 0C1149 1 1167 46 1167 48C1167 48 1166 49 1165 49C1163 50 1098 65 1056 75C1042 78 1012 84 990 90C946 100 921 106 864 117C802 130 748 141 732 144C689 153 649 162 628 166C604 171 524 188 484 196C440 206 351 225 288 238C186 260 162 265 138 270C126 273 102 278 86 281C71 284 56 288 54 288L52 289L52 490C52 600 52 733 53 786L53 881L589 881L1125 881L1125 563L1126 244L1150 244L1174 244L1174 588L1174 932L588 932C266 932 2 932 2 931ZM215 870C151 836 113 768 108 676C101 566 152 463 233 422C294 391 380 391 437 422C494 452 531 515 544 602C546 620 546 680 544 698C532 781 496 840 440 871L432 875L330 876L228 876L215 870ZM692 756L692 638L812 638L933 638L933 756L933 873L812 873L692 873L692 756ZM339 815C385 806 418 758 427 688C431 660 428 611 422 584C408 523 375 489 332 489C296 489 268 509 248 550C222 602 217 683 236 738C255 793 295 823 339 815ZM760 627C758 627 758 627 760 536C761 503 762 460 768 221C768 183 769 152 770 150C770 148 772 148 789 145C799 143 837 135 874 128C910 121 940 115 941 115C941 115 942 125 943 136C944 147 945 159 946 164C946 169 947 173 946 173C945 174 854 200 851 200C851 200 851 218 851 241L852 282L939 281L1027 281L1027 299C1027 308 1027 327 1028 340L1028 363L940 363L852 364L851 494C851 567 851 626 851 627C851 628 764 628 760 627Z"/></svg><span>Outside Frog<small>Pvt Ltd</small></span></a>
+<nav class="of-links" aria-label="Site"><a href="index.html" class="is-on" aria-current="page">Home</a><a href="fufu.html">fufu</a><a href="soco.html">SoCo</a><a href="#contact">Contact</a></nav>
+</div></header>
+<main><div class="fu of-home">
+
+<section class="of-hero">
+<div class="fu-hero__sky" aria-hidden="true"><span class="fu-blob fu-blob--sun"></span><span class="fu-blob fu-blob--mint"></span><span class="fu-blob fu-blob--pink"></span></div>
+<div class="fu-wrap of-hero__grid">
+<div class="of-hero__text">
+<p class="of-kicker">Outside Frog</p>
+<h1 class="of-h1">Crafting Thinkers.</h1>
+<p class="fu-lead">We are a research-driven education company. We build hands-on learning products, from reading and maths to coding and robotics. Designed for schools and grassroots communities worldwide.</p>
+<div class="fu-cta"><a class="fu-btn fu-btn--main" href="#products">Our products</a><a class="fu-btn fu-btn--ghost" href="#contact">Get in touch</a></div>
+<ul class="fu-facts"><li>Works without internet</li><li>No computer lab needed</li><li>Supports individual attention</li><li>Helps teachers guide learners</li></ul>
+</div>
+<div class="of-hero__art" aria-hidden="true">
+<a class="of-tile of-tile--fufu" href="fufu.html" tabindex="-1"><span class="of-tile__name">fufu</span>
+<span class="of-tile__cubes"><span class="fu-cube fu-cube--coral" style="--i:0"><span class="fu-cube__move"><span class="fu-cube__hop"><span class="fu-cube__face">c</span></span></span></span><span class="fu-cube fu-cube--sky" style="--i:1"><span class="fu-cube__move"><span class="fu-cube__hop"><span class="fu-cube__face">a</span></span></span></span><span class="fu-cube fu-cube--sun" style="--i:2"><span class="fu-cube__move"><span class="fu-cube__hop"><span class="fu-cube__face">t</span></span></span></span></span>
+<span class="of-tile__cubes"><span class="fu-cube fu-cube--mint" style="--i:3"><span class="fu-cube__move"><span class="fu-cube__hop"><span class="fu-cube__face">2</span></span></span></span><span class="fu-cube fu-cube--grape" style="--i:4"><span class="fu-cube__move"><span class="fu-cube__hop"><span class="fu-cube__face">+</span></span></span></span><span class="fu-cube fu-cube--coral" style="--i:5"><span class="fu-cube__move"><span class="fu-cube__hop"><span class="fu-cube__face">3</span></span></span></span></span>
+<span class="of-tile__sub">Building strong foundations</span></a>
+<a class="of-tile of-tile--soco so" href="soco.html" tabindex="-1"><span class="of-tile__name">SoCo</span>
+<span class="of-tile__prog"><div class="so-block"><span class="so-block__icon is-START">▶</span><b class="so-block__word">START</b></div><div class="so-block has-tiles"><span class="so-block__icon is-SET">↑</span><b class="so-block__word">SET</b><span class="so-block__tiles"><i class="is-pin"><span>P3</span></i><i class="is-sign"><span>=</span></i><i class="is-val"><span>1</span></i><i class="is-slot"></i></span></div><div class="so-block has-tiles"><span class="so-block__icon is-WAIT">◷</span><b class="so-block__word">WAIT</b><span class="so-block__tiles"><i class="is-val"><span>1</span></i><i class="is-blank"><span></span></i><i class="is-unit"><span>s</span></i><i class="is-slot"></i></span></div><div class="so-block"><span class="so-block__icon is-END">■</span><b class="so-block__word">END</b></div></span>
+<span class="of-tile__sub">Learning to think, build and create</span></a>
+</div></div></section>
+
+<section id="products" class="fu-sect of-products"><div class="fu-wrap">
+<p class="fu-eyebrow">Our products</p><h2 class="fu-h2">From first sounds <span class="fu-mark">to first robots.</span></h2>
+<ol class="of-steps"><li class="is-coral"><span>Grades 1–5</span><b>fufu</b><p>Strong foundations</p></li><li class="is-sky"><span>Grade 6 onwards</span><b>SoCo</b><p>Think, build and create</p></li></ol>
+<div class="of-prods">
+<article class="of-prod of-prod--fufu is-coral">
+<!-- VIDEO PLACEHOLDER: fufu explainer video, 16:9. Replace everything inside this div with the video player. Use media/home/fufu.jpg as the cover picture. -->
+<div class="of-prod__film oh-ph is-soon" data-video="fufu-explainer" style="background-image:url(media/home/fufu.jpg)"><b>fufu explainer video</b><span>Video coming soon</span></div>
+<div class="of-prod__text"><p class="of-prod__kicker">Grades 1–5 · Evening schools · Adult learners</p>
+<h3 class="of-prod__name">fufu</h3><p class="of-prod__title">Building strong foundations.</p>
+<p class="of-prod__lead">A multilingual learning device with physical cubes.</p>
+<dl class="of-prod__points"><div><dt>Literacy</dt><dd>Reading and writing</dd></div><div><dt>Numeracy</dt><dd>Numbers and basic maths</dd></div><div><dt>Communication</dt><dd>Spoken English</dd></div><div><dt>Learning together</dt><dd>Up to 4 learners on one device</dd></div></dl>
+<div class="fu-cta"><a class="fu-btn fu-btn--main" href="fufu.html">Explore fufu</a><!-- SIMULATION: open for now. See note-for-developer.md --><a class="fu-btn fu-btn--ghost" href="fufu-lab/index.html" target="_blank" rel="noopener">Try 3D simulation</a></div></div></article>
+<article class="of-prod of-prod--soco is-sky so">
+<!-- VIDEO PLACEHOLDER: SoCo explainer video, 16:9. Replace everything inside this div with the video player. Use media/home/soco.jpg as the cover picture. -->
+<div class="of-prod__film oh-ph is-soon" data-video="soco-explainer" style="background-image:url(media/home/soco.jpg)"><b>SoCo explainer video</b><span>Video coming soon</span></div>
+<div class="of-prod__text"><p class="of-prod__kicker">Grade 6 onwards</p>
+<h3 class="of-prod__name">SoCo</h3><p class="of-prod__title">Learning to think, build and create.</p>
+<p class="of-prod__lead">A hands-on learning kit with physical coding blocks.</p>
+<dl class="of-prod__points"><div><dt>Coding</dt><dd>Code you can hold</dd></div><div><dt>Electronics</dt><dd>Build real circuits</dd></div><div><dt>Robotics</dt><dd>Make things move</dd></div><div><dt>Learning together</dt><dd>Teams of 2–4 learners</dd></div></dl>
+<div class="fu-cta"><a class="fu-btn fu-btn--main" href="soco.html">Explore SoCo</a><!-- SIMULATION: open for now. See note-for-developer.md --><a class="fu-btn fu-btn--ghost" href="soco-sim/index.html" target="_blank" rel="noopener">Try 3D simulation</a></div></div></article>
+</div></div></section>
+
+<section class="fu-sect oh-film" id="film" aria-labelledby="film-h"><div class="fu-wrap"><h2 class="fu-h2" id="film-h">Our approach <span class="fu-mark">to learning</span></h2><p class="fu-lead">The curriculum comes first. The technology is built around it.</p><div class="oh-player">
+<video preload="none" playsinline poster="media/home/film-cover.jpg" src="media/home/brand-film.mp4" aria-label="Film about learning"></video>
+<button class="oh-cover" type="button" aria-label="Play the film"><i></i></button>
+</div></div></section>
+
+<section class="fu-sect oh-line"><div class="fu-wrap"><p>Built on 14 years of classroom experience to help every learner <span class="fu-mark">understand,</span> <span class="fu-mark">think</span> and <span class="fu-mark">create.</span></p></div></section>
+
+<section id="contact" class="fu-sect fu-ask of-contact"><div class="fu-wrap"><div class="fu-askcard">
+<h2 class="fu-h2">Connect with us</h2>
+<p class="fu-lead">Pilots and demonstrations for schools, NGOs, CSR teams and government education programmes.</p>
+<div class="oh-reach"><a class="fu-btn fu-btn--call" href="mailto:contact@paperball.academy">Email us</a><a class="fu-btn fu-btn--mail" href="tel:+919008855987">+91 90088 55987</a></div>
+<p class="fu-with">contact@paperball.academy</p>
+</div></div></section>
+
+</div></main>
+<footer class="of-foot"><div class="of-foot__in">
+<div class="of-foot__brand"><svg class="oh-logo" width="52" viewBox="0 0 1175 932" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 931C1 931 1 777 1 590L1 250L7 248C97 227 197 205 318 179C459 149 493 142 552 130C572 125 594 121 600 120C607 118 641 111 676 104C710 97 743 90 748 89C752 88 777 83 802 77C854 66 997 34 1074 17C1141 2 1148 -0 1149 0C1149 1 1167 46 1167 48C1167 48 1166 49 1165 49C1163 50 1098 65 1056 75C1042 78 1012 84 990 90C946 100 921 106 864 117C802 130 748 141 732 144C689 153 649 162 628 166C604 171 524 188 484 196C440 206 351 225 288 238C186 260 162 265 138 270C126 273 102 278 86 281C71 284 56 288 54 288L52 289L52 490C52 600 52 733 53 786L53 881L589 881L1125 881L1125 563L1126 244L1150 244L1174 244L1174 588L1174 932L588 932C266 932 2 932 2 931ZM215 870C151 836 113 768 108 676C101 566 152 463 233 422C294 391 380 391 437 422C494 452 531 515 544 602C546 620 546 680 544 698C532 781 496 840 440 871L432 875L330 876L228 876L215 870ZM692 756L692 638L812 638L933 638L933 756L933 873L812 873L692 873L692 756ZM339 815C385 806 418 758 427 688C431 660 428 611 422 584C408 523 375 489 332 489C296 489 268 509 248 550C222 602 217 683 236 738C255 793 295 823 339 815ZM760 627C758 627 758 627 760 536C761 503 762 460 768 221C768 183 769 152 770 150C770 148 772 148 789 145C799 143 837 135 874 128C910 121 940 115 941 115C941 115 942 125 943 136C944 147 945 159 946 164C946 169 947 173 946 173C945 174 854 200 851 200C851 200 851 218 851 241L852 282L939 281L1027 281L1027 299C1027 308 1027 327 1028 340L1028 363L940 363L852 364L851 494C851 567 851 626 851 627C851 628 764 628 760 627Z"/></svg><p><b>Outside Frog Pvt Ltd</b><br>Bengaluru, India</p></div>
+<nav class="of-foot__cols" aria-label="Footer"><div><h2>Products</h2><a href="fufu.html">fufu</a><a href="soco.html">SoCo</a></div><div><h2>Contact</h2><a href="mailto:contact@paperball.academy">contact@paperball.academy</a><a href="tel:+919008855987">+91 90088 55987</a></div></nav>
+</div><p class="of-foot__line">© 2026 Outside Frog Pvt Ltd · <a href="privacy.html">Privacy</a></p></footer>
+</div></div>
+<script>
+(function(){
+  var s=document.querySelectorAll('.fu-sect');
+  if('IntersectionObserver' in window){
+    var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-in');o.unobserve(e.target)}})},{threshold:.08});
+    s.forEach(function(x){o.observe(x)});
+  }else s.forEach(function(x){x.classList.add('is-in')});
+  var v=document.querySelector('.oh-player video'),c=document.querySelector('.oh-cover');
+  c.addEventListener('click',function(){c.hidden=true;v.controls=true;v.play().catch(function(){c.hidden=false;v.controls=false})});
+})();
+</script>
+</body>
 </html>

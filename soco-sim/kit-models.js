@@ -227,7 +227,7 @@
   };
   const WHITE = '#f4f4f0';
   const SC = (OFM.soco = { W: 2.6, D: 1.37, H: 0.5, boardZ: -0.135, boardH: 0.135, pitch: 0.04, slitY: 0.3, blockH: 0.38, indent: 0.64, full: [2.05, 0.745], bar: [2.05, 0.375], brace: [2.69, 0.375] });
-  OFM.socoPins = [['M2', 'motor'], ['M1', 'motor'], ['PWM', 'motor'], ['5V', 'power'], ['GND', 'gnd'], ['P0', 'out'], ['P1', 'out'], ['P2', 'out'], ['P3', 'out'], ['P4', 'out'], ['P5', 'in'], ['P6', 'in'], ['P9', 'in'], ['P7', 'analog'], ['P8', 'analog']].map(([name, kind], i) => ({ name, kind, z: -0.56 + i * 0.08 }));
+  OFM.socoPins = [['', ''], ['M1', ''], ['', ''], ['', ''], ['GND', ''], ['P0', ''], ['P1', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['', ''], ['', '']].map(([name, kind], i) => ({ name, kind, z: -0.56 + i * 0.08 }));
   const PINC = (OFM.pinColors = { motor: '#8a93a5', power: '#e5383b', gnd: '#23262e', out: '#ff6f59', in: '#3f8cff', analog: '#21a883' });
   const radial = (stops) => canvasTex(128, 128, (x) => { const k = x.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([a, c]) => k.addColorStop(a, c)); x.fillStyle = k; x.fillRect(0, 0, 128, 128); });
   const softGlow = () => memo('softglow', () => radial([[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(255,255,255,.62)'], [0.45, 'rgba(255,255,255,.2)'], [1, 'rgba(255,255,255,0)']]));
