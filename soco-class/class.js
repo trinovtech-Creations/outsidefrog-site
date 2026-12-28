@@ -1,4 +1,4 @@
-/* SoCo classroom: levels, courses, the 3D table and the teacher. The parts are in level1.js.
+/* SoCo classroom: levels, courses, the 3D table and the teacher. The parts are in level1.js, level2.js and level3.js.
    A lesson has four steps: look at it, open it up piece by piece, see how it works, build it yourself. Nothing is stored or sent. */
 (function () {
   'use strict';
