@@ -1,5 +1,5 @@
-/* SoCo 3D simulation: the kit and what it does. Join the code blocks, press Start, and the light, the buzzer
-   and the motor respond. Needs three.js r128, OrbitControls and kit-models.js (global OFM). */
+/* SoCo 3D simulation: the kit and what it does. Join the code blocks, run them from the Controller, and the light,
+   the buzzer and the motor respond. Needs three.js r128, OrbitControls, kit-models.js (global OFM) and controller.js. */
 (function () {
   'use strict';
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -8,11 +8,26 @@
   OFM.blockWords.kn = { START: 'ಆರಂಭ', WHILE: 'ಇರುವವರೆಗೆ', SET: 'ಇಡು', WAIT: 'ಕಾಯಿ', END: 'ಅಂತ್ಯ' };
 
   /* ---------- the program ---------- */
-  const MAXB = 8, PINS = ['P0', 'P1', 'M1'], SECS = ['1', '2', '3', '4', '5'];
+  // Every block is a line of its own. START, END and the brackets can be taken out too: the Controller then says what is missing.
+  const MAXB = 12, PINS = ['P0', 'P1', 'M1'], SECS = ['1', '2', '3', '4', '5'], SAY = ['Hello', '1', '2', '3', 'P0', 'P1', 'M1'];
   const NAME = { P0: 'the red light', P1: 'the buzzer', M1: 'the motor' };
-  const first = () => [{ w: 'SET', t: ['P0', '=', '1'] }, { w: 'SET', t: ['M1', '=', '1'] }, { w: 'WAIT', t: ['2', '', 's'] }, { w: 'SET', t: ['P0', '=', '0'] }, { w: 'SET', t: ['P1', '=', '1'] }, { w: 'WAIT', t: ['1', '', 's'] }, { w: 'SET', t: ['P1', '=', '0'] }];
-  let prog = first(), loop = true, lang = 'en';
-  const full = () => [{ w: 'START' }, ...(loop ? [{ w: 'WHILE', t: ['1', '=', '1'] }, { w: '{' }] : []), ...prog.map((b, i) => Object.assign({ i }, b)), ...(loop ? [{ w: '}' }] : []), { w: 'END' }];
+  const SET = (p, v) => ({ w: 'SET', t: [p, '=', v] }), WAIT = (n) => ({ w: 'WAIT', t: [n, '', 's'] }), PRINT = (v) => ({ w: 'PRINT', t: [v] });
+  const NEED = { SET: [0, 2], WAIT: [0], PRINT: [0] }; // the slots that take a tile
+  const first = () => [{ w: 'START' }, PRINT('Hello'), SET('P0', '1'), SET('M1', '1'), WAIT('2'), PRINT('P0'), SET('P0', '0'), SET('P1', '1'), WAIT('1'), SET('P1', '0'), SET('M1', '0'), { w: 'END' }];
+  let prog = first(), lang = 'en';
+  const at = (w) => prog.findIndex((b) => b.w === w), own = (b) => !!NEED[b.w];
+  // the first mistake in the chain, or null; line counts from 1, as on the Controller
+  function check() {
+    const bad = (code, i, w) => ({ code, line: Math.max(1, i + 1), word: w || prog[i].w });
+    if (!prog.length || prog[0].w !== 'START') return bad('E01', 0, 'START');
+    let open = -1;
+    for (let i = 0; i < prog.length; i++) {
+      const b = prog[i]; if (own(b) && NEED[b.w].some((j) => !b.t[j])) return bad('E06', i);
+      if (b.w === '{') open = i; if (b.w === '}') { if (open < 0) return bad('E05', i); open = -1; }
+    }
+    if (open >= 0) return bad('E04', open);
+    return at('END') < 0 ? bad('E03', prog.length - 1, 'END') : null;
+  }
   const word = (w, l) => ((OFM.blockWords[l || lang] || {})[w] || w);
 
   /* ---------- 3D ---------- */
@@ -33,8 +48,17 @@
   const room = OFM.room({ style: 'maker', width: 26, wall: '#bfe0ff', wallDark: '#2b4272' }); room.position.set(-0.6, 0, 2.6 - 8.5); room.userData.setDark(dark); S.add(room);
   const mat = OFM.deskMat(11.6, 8.4); mat.position.set(-0.9, 0, 2.2); S.add(mat);
 
+  // one screen, drawn once: on the 3D Controller and in the close-up under the picture
+  const lcd = $('#lcd'), lcdTex = new THREE.CanvasTexture(lcd); lcdTex.anisotropy = 8;
   const kit = new THREE.Group(); kit.position.y = 0.02; S.add(kit);
-  const c = OFM.socoController({ breadboard: true, pins: false }); kit.add(c.group);
+  const c = OFM.socoController({ breadboard: true, pins: false, screenTexture: lcdTex }); kit.add(c.group);
+  // the four lights in their own colours
+  const LAMP = { power: '72,205,120', charge: '255,150,56', run: '255,203,67', error: '255,72,60' };
+  Object.keys(LAMP).forEach((k, i) => {
+    const q = document.createElement('canvas'); q.width = q.height = 128; const g = q.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64), rgb = LAMP[k];
+    [[0, '#ffffff'], [0.1, `rgb(${rgb})`], [0.24, `rgb(${rgb})`], [0.32, `rgba(${rgb},.55)`], [0.6, `rgba(${rgb},.2)`], [1, `rgba(${rgb},0)`]].forEach((z) => r.addColorStop(z[0], z[1])); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    c.leds[i].light.material.map = new THREE.CanvasTexture(q); c.leds[i].light.material.needsUpdate = true;
+  });
   const hole = (col, row) => c.breadboard.userData.hole(col, row);
   const add = (o) => { c.group.add(o.group || o); return o; };
   const led = add(OFM.plugPart('led', { color: 'red' })); led.group.position.copy(hole(14, 2));
@@ -75,19 +99,28 @@
   let blocks = null, cable = null; const STACK = V(-5.35, 0, -0.85);
   function build3D() {
     if (blocks) { kit.remove(blocks.group); blocks.blocks.forEach((b) => b.dispose()); }
-    const list = full(); blocks = OFM.slotProgram(list.map((b) => ({ word: b.w, tiles: b.t ? [...b.t, ''] : undefined })), lang); blocks.group.position.copy(STACK); kit.add(blocks.group);
+    blocks = OFM.slotProgram(prog.map((b) => ({ word: b.w, tiles: b.t ? [0, 1, 2, 3].map((i) => b.t[i] || '') : undefined })), lang); blocks.group.position.copy(STACK); kit.add(blocks.group);
     if (!cable) { const e = STACK.x + OFM.soco.bar[0], z = STACK.z + OFM.soco.bar[1] / 2; cable = OFM.cable([[c.usb.x - 0.04, c.usb.y, c.usb.z], [c.usb.x - 0.45, 0.12, c.usb.z - 0.15], [e + 0.5, 0.1, z - 0.25], [e + 0.04, 0.19, z]], { r: 0.03 }); kit.add(cable); }
-    if (run.on) blocks.highlight(run.pc);
+    cable.visible = prog.length > 0;
+    if (!moved && C.aspect) fit();
   }
 
   /* ---------- camera ---------- */
-  let moved = false, view = 'board';
+  let moved = false, view = 'all';
   function fit(which) {
     view = which || view; const box = new THREE.Box3();
     if (view === 'board') { box.setFromObject(c.group); } else box.setFromObject(kit);
-    const ctr = box.getCenter(V()), r = box.getSize(V()).length() / 2, vf = (C.fov * Math.PI) / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * C.aspect);
-    const dist = (r / Math.sin(Math.min(vf, hf) / 2)) * (view === 'board' ? 0.9 : 0.86) * (C.aspect < 1 ? 1.12 : 1), dir = V(0.08, 1.1, 1).normalize();
-    ctl.target.copy(ctr); C.position.copy(ctr).addScaledVector(dir, Math.min(ctl.maxDistance, Math.max(ctl.minDistance, dist))); ctl.update();
+    // move back until every corner of the kit is inside the picture, then centre what is seen
+    const dir = (view === 'board' ? V(0.08, 1.1, 1) : V(0, 1.5, 1)).normalize(), tgt = box.getCenter(V()), q = V(), up = V(), right = V(), tan = Math.tan((C.fov * Math.PI) / 360);
+    let dist = ctl.minDistance;
+    for (let n = 0; n < 12; n++) {
+      C.position.copy(tgt).addScaledVector(dir, dist); C.lookAt(tgt); C.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      for (let k = 0; k < 8; k++) { q.set(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).project(C); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
+      right.setFromMatrixColumn(C.matrixWorld, 0); up.setFromMatrixColumn(C.matrixWorld, 1);
+      tgt.addScaledVector(right, ((x0 + x1) / 2) * dist * tan * C.aspect).addScaledVector(up, ((y0 + y1) / 2) * dist * tan);
+      dist = Math.min(ctl.maxDistance, Math.max(ctl.minDistance, dist * Math.max((x1 - x0) / 1.84, (y1 - y0) / 1.7)));
+    }
+    ctl.target.copy(tgt); C.position.copy(tgt).addScaledVector(dir, dist); ctl.update();
   }
   function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); if (!moved) fit(); }
   new ResizeObserver(size).observe(stage);
@@ -95,97 +128,165 @@
   $$('#views [data-view]').forEach((b) => b.addEventListener('click', () => { moved = false; fit(b.dataset.view); }));
 
   /* ---------- sound ---------- */
-  let ac = null, tone = null, soundOn = true;
+  let ac = null, tone = null, soundOn = true, level = 'low';
   function buzz(on) {
-    if (on && soundOn) {
+    if (on && soundOn && level !== 'off') {
       try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return; }
-      if (tone) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 1320; g.gain.value = 0; g.gain.setTargetAtTime(0.035, ac.currentTime, 0.01); o.connect(g).connect(ac.destination); o.start(); tone = { o, g };
+      if (tone) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = 1320; g.gain.value = 0; g.gain.setTargetAtTime(level === 'high' ? 0.06 : 0.025, ac.currentTime, 0.01); o.connect(g).connect(ac.destination); o.start(); tone = { o, g };
     } else if (tone) { const t = tone; tone = null; t.g.gain.setTargetAtTime(0, ac.currentTime, 0.015); setTimeout(() => { try { t.o.stop(); } catch (e) {} }, 120); }
   }
-  $('#snd').addEventListener('click', (e) => { soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', String(soundOn)); e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off'; if (!soundOn) buzz(false); else if (out.P1) buzz(true); });
+  $('#snd').addEventListener('click', (e) => { soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', String(soundOn)); e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off'; if (!soundOn) buzz(false); else if (sounding()) buzz(true); });
+  const sounding = () => out.P1 && run.on !== 'paused';
 
   /* ---------- running the blocks ---------- */
-  const out = { P0: 0, P1: 0, M1: 0 }, run = { on: false, list: [], pc: 0, left: 0, wait: 0 };
-  let fanSpeed = 0, screenText = '';
-  const live = (t) => { $('#live').textContent = t; };
-  function screen(big, small) { c.show(big, small); const t = small ? big + ' · ' + small : big; if (t !== screenText) { screenText = t; $('#screen').textContent = t; } }
+  // run.on: false, 'running' or 'paused'
+  const out = { P0: 0, P1: 0, M1: 0 }, run = { on: false, pc: 0, left: 0 };
+  let fanSpeed = 0, ui = { id: 'off', lights: {} }, said = '';
+  const live = (t) => { if (t && t !== said) { said = t; $('#live').textContent = t; } };
   function set(pin, v) {
-    const was = out[pin]; out[pin] = v; c.probe(pin, v ? 'high' : 'low'); wires[pin].flow(v ? 0.9 : 0); $('#o-' + pin).classList.toggle('on', !!v);
+    out[pin] = v; wires[pin].flow(v ? 0.9 : 0); $('#o-' + pin).classList.toggle('on', !!v);
     if (pin === 'P0') led.light(v ? 1 : 0); if (pin === 'P1') buzz(!!v);
-    if (was !== v) live(NAME[pin][0].toUpperCase() + NAME[pin].slice(1) + (v ? ' is on.' : ' is off.'));
   }
-  function allOff() { PINS.forEach((p) => { if (out[p]) set(p, 0); c.probe(p, null); }); }
+  const allOff = () => PINS.forEach((p) => set(p, 0));
+  function at3D(k, how) { if (blocks) blocks.blocks.forEach((b, i) => b.state(i === k ? how : null)); }
   function step() {
-    const b = run.list[run.pc]; if (!b) return finish();
-    blocks.highlight(run.pc); mark(run.pc);
-    if (b.w === 'START') { screen('START'); run.left += 0.45; run.pc++; }
-    else if (b.w === 'WHILE') { screen('WHILE', '1 = 1'); run.left += 0.35; run.pc++; }
-    else if (b.w === '{') { run.left += 0.15; run.pc++; }
-    else if (b.w === 'SET') { set(b.t[0], +b.t[2]); screen(b.t[0] + ' = ' + b.t[2], 'SET'); run.left += 0.4; run.pc++; }
-    else if (b.w === 'WAIT') { run.wait = +b.t[0]; run.left += run.wait; screen('WAIT', run.wait + ' s'); run.pc++; }
-    else if (b.w === '}') { run.left += 0.15; run.pc = run.list.findIndex((q) => q.w === '{') + 1; }
-    else if (b.w === 'END') { screen('END', 'finished'); run.left += 1.2; run.pc++; run.ending = true; }
+    const i = run.pc, b = prog[i]; if (!b || run.ending) { run.on = false; allOff(); at3D(-1); mark(-1); pad.done(); return; }
+    at3D(i, 'run'); mark(i); run.left += 0.5; run.pc++;
+    if (b.w === 'SET') set(b.t[0], +b.t[2]);
+    else if (b.w === 'WAIT') run.left += +b.t[0] - 0.5;
+    else if (b.w === '}') run.pc = at('WHILE');
+    else if (b.w === 'END') run.ending = true;
+    pad.line(i + 1);
+    if (b.w === 'PRINT') { const v = b.t[0]; pad.print(v === 'Hello' ? (t) => t('hello') : v in out ? out[v] : v); }
   }
-  function finish() { stop(); screen('END', 'finished'); live('The program reached END.'); }
-  function start() {
-    ac && ac.state === 'suspended' && ac.resume();
-    run.on = true; run.list = full(); run.pc = 0; run.left = 0; run.ending = false; PINS.forEach((p) => c.probe(p, 'low')); c.led(0, true);
-    c.press('power', 1); setTimeout(() => c.press('power', 0), 160); goBtn(); live('Started.');
+  const pad = window.SocoController({
+    canvas: lcd, count: () => prog.length, check,
+    run() { if (ac && ac.state === 'suspended') ac.resume(); allOff(); Object.assign(run, { on: 'running', pc: 0, left: 0, ending: false }); },
+    // pause holds everything as it is: the light keeps its state, the buzzer is silent, the motor stands still
+    pause() { run.on = 'paused'; buzz(false); PINS.forEach((p) => wires[p].flow(0)); },
+    resume() { run.on = 'running'; PINS.forEach((p) => wires[p].flow(out[p] ? 0.9 : 0)); if (out.P1) buzz(true); },
+    halt() { run.on = false; allOff(); at3D(-1); mark(-1); },
+    test(n) { PINS.forEach((p, i) => set(p, i === n ? 1 : 0)); },
+    sound(v) { level = v; },
+    update(u) {
+      const was = ui; ui = u; lcdTex.needsUpdate = true; lcd.setAttribute('aria-label', 'Controller screen: ' + (u.all || 'off'));
+      Object.keys(LAMP).forEach((k) => { $('#l-' + k).className = 'lamp ' + (u.lights[k] || ''); });
+      document.documentElement.dataset.pad = u.powered ? 'on' : 'off'; live(u.powered ? u.say : 'The Controller is off.');
+      if (u.busy !== was.busy) render(); bad(); buttons();
+    },
+  });
+  // the block with the mistake blinks red, in the list and on the table
+  function bad() { const k = ui.fault ? Math.min(ui.fault.line, prog.length) - 1 : -1; $$('#prog .blk').forEach((li) => li.classList.toggle('bad', +li.dataset.k === k)); if (ui.fault) at3D(k, 'error'); badAt = k; }
+  let badAt = -1;
+  function buttons() {
+    const b = $('#go'), label = !ui.powered ? '⏻ Switch on' : ui.id === 'running' ? 'Pause' : ui.id === 'paused' ? '▶ Go on' : '▶ Run';
+    if (b.textContent !== label) b.textContent = label; b.disabled = ui.id === 'boot'; $('#stop').disabled = !ui.busy;
   }
-  function stop() { run.on = false; allOff(); blocks.highlight(-1); mark(-1); c.led(0, false); screen('READY', 'press Start'); goBtn(); }
-  const goBtn = () => { const b = $('#go'); b.setAttribute('aria-pressed', String(run.on)); b.textContent = run.on ? '■ Stop' : '▶ Start'; };
-  $('#go').addEventListener('click', () => (run.on ? (stop(), live('Stopped.')) : start()));
-  $('#reset').addEventListener('click', () => { if (run.on) stop(); prog = first(); loop = true; $('#loop').checked = true; changed(); live('The first blocks are back.'); });
+  $('#go').addEventListener('click', () => { if (!ui.powered) pad.powerOn(); else if (ui.busy) pad.pause(); else pad.runNow(); });
+  $('#stop').addEventListener('click', () => { pad.stop(); $('#go').focus(); });
+  $('#reset').addEventListener('click', () => { if (ui.busy) pad.stop(); prog = first(); changed(); live('The first blocks are back.'); });
+
+  /* ---------- the Controller's buttons: in the close-up, on the 3D Controller, on the keyboard ---------- */
+  const KEY3D = { up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', ok: 'OK', b1: 'BACK', b2: 'B2', b3: 'B3', b4: 'STOP' }, NAME3D = Object.fromEntries(Object.entries(KEY3D).map(([a, b]) => [b, a]));
+  const wake = () => { if (ac && ac.state === 'suspended') ac.resume(); };
+  const tap = (k) => { wake(); c.press(NAME3D[k], 1); setTimeout(() => c.press(NAME3D[k], 0), 140); pad.key(k); };
+  const powerDown = () => { c.press('power', 1); pad.powerDown(); }, powerUp = (cancel) => { c.press('power', 0); pad.powerUp(cancel); };
+  $$('#pad [data-key]').forEach((b) => b.addEventListener('click', () => tap(b.dataset.key)));
+  {
+    const p = $('#power'); let viaPointer = false;
+    p.addEventListener('pointerdown', (e) => { viaPointer = true; p.setPointerCapture(e.pointerId); powerDown(); });
+    p.addEventListener('pointerup', () => powerUp()); p.addEventListener('pointercancel', () => powerUp(true)); p.addEventListener('contextmenu', (e) => e.preventDefault());
+    p.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (!e.repeat) powerDown(); });
+    p.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); powerUp(); } }); p.addEventListener('blur', () => powerUp(true));
+    p.addEventListener('click', () => { if (!viaPointer) pad.powerOn(); viaPointer = false; }); // a screen reader's click has no hold: it switches on
+  }
+  const KEYS = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Enter: 'OK', 1: 'BACK', 2: 'B2', 3: 'B3', 4: 'STOP' };
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('select,input,a')) return;
+    if (e.key.toLowerCase() === 'p') { e.preventDefault(); if (!e.repeat) powerDown(); return; }
+    const k = KEYS[e.key]; if (!k || (k === 'OK' && e.target.closest('button'))) return;
+    e.preventDefault(); if (!e.repeat || e.key.startsWith('Arrow')) tap(k);
+  });
+  document.addEventListener('keyup', (e) => { if (e.key.toLowerCase() === 'p') powerUp(); });
+  // on the 3D Controller: this runs before the camera controls see the press
+  const ray = new THREE.Raycaster(), keyMeshes = Object.values(c.keys);
+  function keyAt(e) {
+    const r = cv.getBoundingClientRect(), m = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); ray.setFromCamera(m, C);
+    const h = ray.intersectObjects([c.group], true)[0]; return h && keyMeshes.includes(h.object) ? h.object.userData.key : null;
+  }
+  let holding = null;
+  stage.addEventListener('pointerdown', (e) => { if (e.target !== cv || e.button) return; const k = keyAt(e); if (!k) return; e.stopPropagation(); e.preventDefault(); holding = k; wake(); if (k === 'power') powerDown(); else tap(KEY3D[k]); }, true);
+  stage.addEventListener('touchstart', (e) => { if (holding) e.stopPropagation(); }, true);
+  addEventListener('pointerup', () => { if (holding === 'power') powerUp(); holding = null; }); addEventListener('pointercancel', () => { if (holding === 'power') powerUp(true); holding = null; });
+  cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) cv.style.cursor = keyAt(e) ? 'pointer' : ''; });
 
   /* ---------- the blocks in the panel ---------- */
   const kind = (t) => (/^(P|M)\d/.test(t) ? 'pin' : /^[=]$/.test(t) ? 'op' : /^\d/.test(t) ? 'num' : 'unit');
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const TAPS = { SET: ['Pin', '', 'Value'], WAIT: ['Seconds'], PRINT: ['Print'] };
   function render() {
-    const list = full(), inLoop = (k) => loop && k > 2 && k < list.length - 2;
-    $('#prog').innerHTML = list.map((b, k) => {
-      if (b.w === '{' || b.w === '}') return `<li class="blk brace" data-k="${k}" aria-label="${b.w === '{' ? 'Repeat from here' : 'Back to the top of the loop'}">${b.w}</li>`;
-      const own = b.i != null, w = word(b.w), sub = lang === 'en' ? '' : `<small>${esc(b.w)}</small>`;
+    const busy = ui.busy; let deep = false;
+    $('#prog').innerHTML = prog.map((b, k) => {
+      if (b.w === '}') deep = false;
+      const cls = 'blk' + (deep ? ' in' : '') + (b.w === 'START' || b.w === 'END' ? ' endpoint' : '') + (b.w === '{' || b.w === '}' ? ' brace' : ''); if (b.w === '{') deep = true;
+      const w = word(b.w), sub = w === b.w ? '' : `<small>${esc(b.w)}</small>`, n = `line ${k + 1}, ${b.w}`;
       const tiles = (b.t || []).map((t, j) => {
-        if (!t) return '';
-        const tap = own && ((b.w === 'SET' && (j === 0 || j === 2)) || (b.w === 'WAIT' && j === 0));
-        const lab = b.w === 'SET' && j === 0 ? `Pin ${t}, tap to change` : b.w === 'SET' ? `Value ${t}, tap to change` : `${t} seconds, tap to change`;
-        return tap ? `<button type="button" class="tile t-${kind(t)}" data-i="${b.i}" data-j="${j}" aria-label="${lab}">${esc(t)}</button>` : `<span class="tile t-${kind(t)}">${esc(t)}</span>`;
+        if (!own(b) || !NEED[b.w].includes(j)) return t ? `<span class="tile t-${kind(t)}">${esc(t)}</span>` : '';
+        return `<button type="button" class="tile ${t ? 't-' + kind(t) : 't-empty'}" data-i="${k}" data-j="${j}" ${busy ? 'disabled' : ''} aria-label="${TAPS[b.w][j]}: ${t || 'empty'}, ${n}, tap to change">${esc(t)}</button>`;
       }).join('');
-      const ed = own ? `<span class="ed"><button type="button" data-up="${b.i}" aria-label="Move up" ${b.i === 0 ? 'disabled' : ''}>↑</button><button type="button" data-del="${b.i}" aria-label="Take this block out">✕</button></span>` : '';
-      return `<li class="blk${inLoop(k) ? ' in' : ''}${b.w === 'START' || b.w === 'END' ? ' endpoint' : ''}" data-k="${k}"><span class="w" lang="${lang === 'en' ? 'en' : lang}">${esc(w)}${sub}</span><span class="tiles">${tiles}</span>${ed}</li>`;
+      const up = own(b) ? `<button type="button" data-up="${k}" aria-label="Move up, ${n}" ${busy || upTo(k) < 0 ? 'disabled' : ''}>↑</button>` : '';
+      const del = b.w === '{' ? '' : `<button type="button" data-del="${k}" aria-label="Pull this block out, ${n}">✕</button>`;
+      return `<li class="${cls}" data-k="${k}"><i class="n" aria-hidden="true">${k + 1}</i><span class="w" lang="${sub ? lang : 'en'}">${esc(w)}${sub}</span>${tiles ? `<span class="tiles">${tiles}</span>` : ''}<span class="ed">${up}${del}</span></li>`;
     }).join('');
-    $$('[data-add]').forEach((b) => (b.disabled = prog.length >= MAXB));
-    if (run.on) mark(run.pc);
+    const full = prog.filter(own).length >= MAXB; $$('[data-add]').forEach((b) => { const w = b.dataset.add, part = !(w in NEED); b.hidden = part && (at(w) >= 0 || (w === '}' && at('{') < 0)); b.disabled = busy || (!part && full); });
+    $('#loop').checked = at('WHILE') >= 0; $('#loop').disabled = $('#lang').disabled = !!busy;
+    if (run.on) mark(run.pc - 1);
   }
-  function mark(k) { $$('#prog .blk').forEach((li) => li.classList.toggle('now', +li.dataset.k === k)); }
-  function changed() { if (run.on) { stop(); live('The blocks changed, so the controller stopped. Press Start again.'); } render(); build3D(); }
+  // where a block goes when it moves up one place; WHILE and its bracket are passed together
+  function upTo(k) { const p = prog[k - 1]; return !p || p.w === 'START' ? -1 : p.w === '{' ? k - 2 : k - 1; }
+  function mark(k) { $$('#prog .blk').forEach((li) => { const on = +li.dataset.k === k; li.classList.toggle('now', on); if (on) { const a = $('aside'), p = $('#prog'); if (a.scrollHeight > a.clientHeight && getComputedStyle(a).overflowY === 'auto') { const y = li.offsetTop, h = li.offsetHeight; if (y < a.scrollTop + 8 || y + h > a.scrollTop + a.clientHeight - 8) a.scrollTop = y - a.clientHeight / 2; } } }); }
+  function changed() { build3D(); render(); pad.changed(); }
+  const keep = (sel) => { const n = $(sel); if (n && !n.disabled) n.focus({ preventScroll: true }); };
   $('#prog').addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.j != null) {
-      const b = prog[+t.dataset.i], j = +t.dataset.j, cyc = (arr, v) => arr[(arr.indexOf(v) + 1) % arr.length];
-      if (b.w === 'SET') b.t[j] = j === 0 ? cyc(PINS, b.t[0]) : b.t[2] === '1' ? '0' : '1'; else b.t[0] = cyc(SECS, b.t[0]);
-      const keep = `[data-i="${t.dataset.i}"][data-j="${j}"]`; changed(); const n = $('#prog ' + keep); if (n) n.focus();
-    } else if (t.dataset.del != null) { prog.splice(+t.dataset.del, 1); changed(); live('Block taken out.'); }
-    else if (t.dataset.up != null) { const i = +t.dataset.up; [prog[i - 1], prog[i]] = [prog[i], prog[i - 1]]; changed(); const n = $(`#prog [data-up="${i - 1}"]`); if (n && !n.disabled) n.focus(); }
+      const b = prog[+t.dataset.i], j = +t.dataset.j, list = b.w === 'SET' ? (j ? ['1', '0'] : PINS) : b.w === 'WAIT' ? SECS : SAY, all = [...list, ''];
+      b.t[j] = all[(all.indexOf(b.t[j]) + 1) % all.length]; changed(); keep(`#prog [data-i="${t.dataset.i}"][data-j="${j}"]`);
+    } else if (t.dataset.del != null) {
+      const i = +t.dataset.del, w = prog[i].w, was = ui.busy;
+      if (w === 'WHILE') { prog.splice(i, 2); const j = at('}'); if (j >= 0) prog.splice(j, 1); } else prog.splice(i, 1);
+      if (was) { run.on = false; build3D(); render(); pad.fail({ code: 'E11', line: i + 1, word: w }); } else changed();
+    } else if (t.dataset.up != null) { const i = +t.dataset.up, j = upTo(i); prog.splice(j, 0, prog.splice(i, 1)[0]); changed(); keep(`#prog [data-up="${j}"]`); }
   });
-  $$('[data-add]').forEach((b) => b.addEventListener('click', () => { if (prog.length >= MAXB) return; prog.push(b.dataset.add === 'SET' ? { w: 'SET', t: ['P0', '=', '1'] } : { w: 'WAIT', t: ['1', '', 's'] }); changed(); live(b.dataset.add + ' block added.'); }));
-  $('#loop').addEventListener('change', (e) => { loop = e.target.checked; changed(); });
+  const tail = () => { const a = at('}'), b = at('END'); return a >= 0 ? a : b >= 0 ? b : prog.length; }; // new blocks go to the end, inside the loop
+  const MAKE = { SET: () => SET('P0', '1'), WAIT: () => WAIT('1'), PRINT: () => PRINT('Hello') };
+  $$('[data-add]').forEach((b) => b.addEventListener('click', () => {
+    const w = b.dataset.add; if (MAKE[w]) prog.splice(tail(), 0, MAKE[w]()); else prog.splice(w === 'START' ? 0 : w === 'END' ? prog.length : tail(), 0, { w });
+    changed(); live(w + ' block added.'); if (b.hidden) $('#go').focus({ preventScroll: true });
+  }));
+  $('#loop').addEventListener('change', (e) => {
+    if (e.target.checked) { const i = at('START') + 1, z = at('END'); prog.splice(z < 0 ? prog.length : z, 0, { w: '}' }); prog.splice(i, 0, { w: 'WHILE', t: ['1', '=', '1'] }, { w: '{' }); }
+    else { const i = at('WHILE'); prog.splice(i, 2); const j = at('}'); if (j >= 0) prog.splice(j, 1); }
+    changed();
+  });
   $('#lang').addEventListener('change', (e) => { lang = e.target.value; render(); if (blocks) blocks.blocks.forEach((b) => b.setLang(lang)); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => blocks && blocks.blocks.forEach((b) => b.paint()));
+  if (document.fonts) { const again = () => { blocks && blocks.blocks.forEach((b) => b.paint()); pad.render(); }; document.fonts.ready.then(again); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', again); }
 
   /* ---------- loop ---------- */
-  render(); build3D(); screen('READY', 'press Start'); size(); fit('board');
-  let last = performance.now(), t = 0, shown = false;
+  render(); build3D(); pad.render(); size(); fit('all');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let last = performance.now(), t = 0, shown = false;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-    if (run.on) { run.left -= dt; for (let k = 0; k < 12 && run.on && run.left <= 1e-9; k++) { if (run.ending) { finish(); break; } step(); } if (run.on && run.list[run.pc - 1] && run.list[run.pc - 1].w === 'WAIT' && run.left > 0) screen('WAIT', (Math.ceil(run.left * 10) / 10).toFixed(1) + ' s'); }
-    fanSpeed += ((out.M1 ? 1 : 0) - fanSpeed) * Math.min(1, dt * 2.5); fan.rotation.z -= fanSpeed * dt * 24;
-    if (buz.pulse) buz.pulse(out.P1 ? 0.5 + 0.5 * Math.sin(t * 60) : 0);
+    if (run.on === 'running') { run.left -= dt; for (let k = 0; k < 12 && run.on === 'running' && run.left <= 1e-9; k++) step(); }
+    Object.keys(LAMP).forEach((k, i) => { const p = ui.lights[k]; c.led(i, p === 'on' || (p === 'slow' && now % 1000 < 500)); });
+    if (badAt >= 0) at3D(badAt, calm || now % 1000 < 550 ? 'error' : null);
+    fanSpeed += ((out.M1 && run.on !== 'paused' ? 1 : 0) - fanSpeed) * Math.min(1, dt * (run.on === 'paused' ? 12 : 2.5)); fan.rotation.z -= fanSpeed * dt * 24;
+    if (buz.pulse) buz.pulse(sounding() ? 0.5 + 0.5 * Math.sin(t * 60) : 0);
     Object.values(wires).forEach((w) => w.tick(dt));
     ctl.update(); R.render(S, C);
     if (!shown) { shown = true; $('#load').remove(); }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  window.__soco = { start, stop, state: () => ({ on: run.on, pc: run.pc, out: Object.assign({}, out), fan: fanSpeed, blocks: full().length }) };
+  window.__soco = { pad, keys: () => Object.fromEntries(Object.entries(c.keys).map(([n, k]) => { const v = k.getWorldPosition(V()).project(C), r = cv.getBoundingClientRect(); return [n, [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]]; })), state: () => Object.assign(pad.state(), { on: run.on, pc: run.pc, out: Object.assign({}, out), fan: fanSpeed, tone: !!tone, chain: prog.map((b) => b.w).join(' '), lights: ui.lights }) };
 })();

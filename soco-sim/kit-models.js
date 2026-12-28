@@ -275,6 +275,7 @@
   const ICON = {
     START: (x) => { x.fillStyle = '#8e2a2a'; x.beginPath(); x.moveTo(23, 18); x.lineTo(50, 34); x.lineTo(23, 50); x.fill(); }, END: (x) => { x.fillStyle = '#8e2a2a'; x.fillRect(20, 20, 28, 28); },
     WHILE: (x) => { x.beginPath(); x.arc(34, 34, 14, -0.5, 4.6); x.stroke(); x.beginPath(); x.moveTo(33, 11); x.lineTo(43, 21); x.lineTo(30, 27); x.fill(); }, SET: (x) => { x.beginPath(); x.moveTo(34, 52); x.lineTo(34, 18); x.moveTo(24, 29); x.lineTo(34, 17); x.lineTo(44, 29); x.stroke(); },
+    PRINT: (x) => { x.strokeRect(17, 21, 34, 27); x.beginPath(); x.moveTo(24, 31); x.lineTo(44, 31); x.moveTo(24, 39); x.lineTo(37, 39); x.stroke(); },
     WAIT: (x) => { x.beginPath(); x.arc(34, 38, 16, 0, 7); x.moveTo(34, 38); x.lineTo(34, 28); x.moveTo(34, 38); x.lineTo(41, 41); x.moveTo(29, 14); x.lineTo(39, 14); x.moveTo(34, 14); x.lineTo(34, 21); x.stroke(); }, IF: (x) => { x.font = PRINT(700, 46); x.fillText('?', 34, 37); }, '{': (x) => { x.fillStyle = '#2d4a78'; x.font = PRINT(700, 42); x.fillText('{', 34, 34); }, '}': (x) => { x.fillStyle = '#6b5327'; x.font = PRINT(700, 42); x.fillText('}', 34, 34); },
   };
   OFM.blockWords = { hi: { START: 'शुरू', WHILE: 'जब तक', SET: 'रखो', WAIT: 'ठहरो', END: 'अंत', IF: 'अगर' }, sa: { START: 'आरम्भः', WHILE: 'यावत्', SET: 'स्थापय', WAIT: 'प्रतीक्षस्व', END: 'समाप्तिः', IF: 'यदि' } };
