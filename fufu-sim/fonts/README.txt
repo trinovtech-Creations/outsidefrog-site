@@ -1,0 +1,1 @@
+ka.woff2, hi.woff2: Noto Sans Kannada and Noto Sans Devanagari, Copyright The Noto Project Authors, SIL Open Font License 1.1 (https://openfontlicense.org). Subsets with the no-break space kept, so that a vowel sign can stand alone.
