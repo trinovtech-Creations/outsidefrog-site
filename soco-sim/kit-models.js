@@ -1,4 +1,4 @@
-/* SoCo kit 3D models for the SoCo simulation. Built by scripts/trim-soco-models.py from the shared kit file (sha256 8007e7b39db6). */
+/* SoCo kit 3D models for the SoCo simulation. Built by scripts/trim-soco-models.py from the shared kit file (sha256 140f17b543be). */
 (function () {
   'use strict';
   const OFM = (window.OFM = { version: '1.4' });
@@ -237,6 +237,7 @@
     o = Object.assign({ screenTexture: null, breadboard: true, pins: false, slits: true }, o || {}); const { W, D, H } = SC, g = new THREE.Group(), m = MAT.soft(WHITE), sx = -0.563;
     mesh(slab(W, H - 0.09, D, 0.08, 0.035, 6, 3), m, 0, (H - 0.09) / 2, 0, g); mesh(memo('scf', () => frame(W, 0.13, D, 0.08, 0.93, 0.69, 0.035, sx, 0, 0.028, 6)), m, 0, H - 0.065, 0, g);
     mesh(slab(0.96, 0.02, 0.72, 0.03, 0.004, 3, 1), MAT.gloss('#10131a', { roughness: 0.18 }), sx, H - 0.075, 0, g, false);
+    { const n = ghost(mesh(new THREE.PlaneGeometry(0.72, 0.18), std('#fff', 0.7, 0, { transparent: true, map: memo('soconame', () => canvasTex(720, 180, (x, w, h) => { const I = '#1b2440'; x.save(); x.translate(82, 92); x.rotate(-0.105); x.fillStyle = I; rr(x, -58, -56, 122, 122, 26); x.fill(); rr(x, -64, -64, 122, 122, 26); x.fill(); x.fillStyle = '#ffffff'; rr(x, -53, -53, 100, 100, 18); x.fill(); x.fillStyle = I; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 58px ui-monospace, Menlo, Consolas, monospace'; x.fillText('{ }', -3, -3, 82); x.restore(); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.font = '700 170px Fredoka, Nunito, Arial, sans-serif'; x.fillStyle = I; x.fillText('So', 190, 150); const k = x.measureText('So').width; x.fillStyle = '#3585fb'; x.fillText('Co', 190 + k, 150); })) }), sx - 0.1, H + 0.002, -0.515, g, false)); n.rotation.x = -PI / 2; }
     const own = o.screenTexture ? null : canvasTex(384, 282, (x) => { x.fillStyle = '#161b26'; x.fillRect(0, 0, 384, 282); });
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.66), new THREE.MeshBasicMaterial({ map: o.screenTexture || own })); screen.rotation.x = -PI / 2; screen.position.set(sx, H - 0.0625, 0); g.add(screen);
     const show = (big, small, color) => { if (!own) return; const x = own.image.getContext('2d'); x.fillStyle = '#161b26'; x.fillRect(0, 0, 384, 282); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = color || '#5df08c'; if (big) { let f = 92; x.font = PRINT(700, f); while (x.measureText(big).width > 350 && f > 22) x.font = PRINT(700, (f -= 4)); x.fillText(big, 192, small ? 122 : 144); } if (small) { x.fillStyle = '#9fb0c8'; let f = 36; x.font = PRINT(600, f); while (x.measureText(small).width > 356 && f > 16) x.font = PRINT(600, (f -= 2)); x.fillText(small, 192, 218); } own.needsUpdate = true; };

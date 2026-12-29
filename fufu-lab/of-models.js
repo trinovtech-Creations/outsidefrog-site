@@ -602,6 +602,7 @@
       for (let k = 0; k < 4; k++) { const j = jackAt(k); p.push(part(donut(0.076, 0.02, 8, 22), learner[k], -1.152, j.y, j.z, [0, PI / 2, 0]), part(rod(0.058, 0.058, 0.03, 16), '#17191f', -1.146, j.y, j.z, [0, 0, PI / 2])); }
       p.push(part(rbox(0.24, 0.085, 0.03, 0.03, 2), '#2b2f38', -0.6, KT * 0.5, -1.071)); return merge(p);
     }), VC.plastic, 0, 0, 0, g);
+    if (o.real) { const d = ghost(flat((x, p) => { x.font = `800 ${p * 0.4}px Inter, Nunito, Arial, sans-serif`; x.textBaseline = 'middle'; x.textAlign = 'right'; x.fillStyle = '#4a463c'; x.fillText('fu', p / 2, p / 2); x.textAlign = 'left'; x.fillStyle = '#2f6bf5'; x.fillText('fu', p / 2, p / 2); }, 0.58, 0.58, 256)); d.position.set(0.78, KT + 0.004, -0.83); g.add(d); }
     const leds = [0, 1, 2, 3].map((k) => { const l = mesh(memo('kled', () => lathe([[0.03, 0], [0.03, 0.004], [0.018, 0.012], [0, 0.014]], 14)), lampMat('#5a5244'), -0.885 + k * 0.3, KT - 0.009, -0.885, g, false); aura(l, 0.34, 0.34, KT + 0.003, g, { gain: 1.1 }); return l; });
     const add = (n, geo, x, z, h, sink, glow, icon) => {
       const k = group(x, KT - sink + (h + sink) / 2, z, g), m = mesh(geo, vcMat(), 0, 0, 0, k); k.userData = { click: 'key', key: n, y0: k.position.y, travel: 0.06 }; if (icon) { icon.position.y = (h + sink) / 2 + 0.003; k.add(ghost(icon)); } aura(m, glow[0], glow[1], KT + 0.004, g, { x, z, gain: 2.2, tint: n === 'power' ? 0 : 0.6, box: glow[2] }); keys[n] = k; return k;
