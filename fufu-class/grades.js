@@ -1,8 +1,10 @@
-/* fufu classroom, Grades 1 to 5: sample lessons in English and Maths. Every word and sum can be built with the 12 cubes of fufu. */
+/* fufu classroom: the levels, and the sample lessons in English and Maths of Grades 1 to 5. Every word and sum can be built with the 12 cubes of fufu. */
 (function () {
   'use strict';
   const C = window.SoCoClass, F = window.FufuClass, K = F.COL, W = F.word, S = F.sum;
   const mark = (h, w, d, c, x, z) => h.box(w, 0.04, d, c, x, 0.02, z);
+
+  C.level({ id: 1, n: 'Start here', t: 'Meet fufu', d: 'Open up the console, the keypad, a cube, a slot and the earphones. Then set up your own fufu.', c: '#2f6bdc', units: (n) => `${n} parts and 1 big build`, foot: 'The outside is drawn like the first fufu that was built. The inside shows how it works, it can look a little different in your fufu.', parts: ['console', 'keypad', 'cube', 'slot', 'ear', 'set'], show: 'set', play: '../fufu-sim/index.html' });
 
   /* ==================== Grade 1 ==================== */
   W('bat', { n: 'First sound', tag: 'English · bat, cat, hat, rat', word: 'bat', pic: '🦇', what: 'Say bat slowly. You can hear three sounds. Each sound gets one cube.',
@@ -10,7 +12,7 @@
     t: 'Change only the first cube, and you get a new word. Choose a word and say it.', swaps: [['bat', '🦇', 'starts like ball'], ['cat', '🐱', 'starts like cup'], ['hat', '🎩', 'starts like hen'], ['rat', '🐀', 'starts like red']],
     quiz: ['Which word starts with the same sound as bat?', 'ball', 'cat', 'sun'] });
   W('pen', { n: 'Middle sound', tag: 'English · pen, pan, pin', word: 'pen', pic: '🖊️', what: 'Pen, pan and pin look nearly the same. Listen to the middle sound.',
-    cubes: [['p', 'The first sound: p, as in pot.', 'is the first sound in pen'], ['e', 'The middle sound: e, as in egg. The orange cubes are vowels.', 'is the vowel in pen'], ['n', 'The last sound: n, as in nest.', 'is the last sound in pen']],
+    cubes: [['p', 'The first sound: p, as in pot.', 'is the first sound in pen'], ['e', 'The middle sound: e, as in egg. The cubes with an orange sticker are vowels.', 'is the vowel in pen'], ['n', 'The last sound: n, as in nest.', 'is the last sound in pen']],
     t: 'Change the vowel in the middle. The word and the picture change too.', swaps: [['pen', '🖊️', 'has e in the middle'], ['pan', '🍳', 'has a in the middle'], ['pin', '📌', 'has i in the middle']],
     quiz: ['Which cube makes pen into pin?', 'i', 'e', 'p'] });
   W('bus', { n: 'Last sound', tag: 'English · bus, bug, bun', word: 'bus', pic: '🚌', what: 'Now listen to the end of the word. The last sound tells bus from bug.',

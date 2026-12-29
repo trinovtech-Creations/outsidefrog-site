@@ -48,10 +48,14 @@ aside>*{flex:none}
 .b.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .small{font-size:13.5px;color:var(--muted);margin:0 0 10px}
 .tagd{background:var(--orange);color:#fff;border-radius:999px;padding:1px 9px;font-weight:800;font-size:12px}
-.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pad button,.dots button{min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.pad button:active,.dots button:active,.faces button:active{translate:0 2px}
-.pad .pw{color:#c0301f}
+.cap{font:700 12.5px/1.3 var(--txt);color:var(--muted);margin:0 0 6px}
+.pan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pad .rd{flex-direction:column;gap:1px;line-height:1.1}.pad .rd small{font-size:11.5px;font-weight:700}.pad .rd span{font-size:19px;line-height:17px}
+.pp{display:block;width:21px;height:13px;background:linear-gradient(90deg,currentColor 3px,transparent 3px 5.5px,currentColor 5.5px 8.5px,transparent 8.5px);position:relative}.pp:after{content:"";position:absolute;right:0;border-left:10px solid currentColor;border-block:6.5px solid transparent}
+.pan button,.pad button,.dots button{min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.pan button:active,.pad button:active,.dots button:active,.faces button:active{translate:0 2px}
+.pan .pw{color:#c0301f}
 .pad .ok{background:var(--ink);color:#fff;border-color:var(--ink)}
 .dots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
 .dots button{flex-direction:column;gap:3px;padding:6px 4px;justify-content:flex-start}
@@ -61,21 +65,23 @@ aside>*{flex:none}
 .dots button span:last-child:empty{display:none}
 .dots button.glow{border-color:var(--blue);background:var(--bsoft)}
 .slots{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:10px}
-.slot{position:relative;width:48px;height:52px;border-radius:11px;border:2px solid transparent;color:#fff;font-weight:700;font-size:25px;line-height:1;padding:0}
+.slot{position:relative;width:54px;height:58px;border-radius:12px;border:4px solid var(--tone);background:#fff;color:var(--ink);font-weight:700;font-size:25px;line-height:1;padding:0}
 .slot.empty{border:2px dashed #a9a493;background:#fbfaf6}
 .slot.next{border:2.5px solid var(--blue);background:var(--bsoft)}
-.slot i{position:absolute;left:0;right:0;bottom:3px;font:600 10px Inter,sans-serif}
+.slot i{position:absolute;left:0;right:0;bottom:-19px;font:600 11px Inter,sans-serif;color:var(--muted)}.slots:has(.slot i){margin-bottom:24px}
+/* the four signs of a side: Kannada and Hindi above, English and Maths below; the one in use is bright */
+.q{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:100%;height:100%;gap:1px}
+.q b{display:grid;place-items:center;border-radius:6px;font-weight:700;font-size:16px;line-height:1.25;color:#7b8290;white-space:nowrap}
+.q .en,.q .ma{font-family:Fredoka,sans-serif;font-size:18px}.q .ka{font-family:"fufu ka",sans-serif;font-size:13.5px}.q .hi{font-family:"fufu hi",sans-serif}
+.q .mk{font-size:14px}.q .on{background:var(--tone);color:#fff}
+.says{display:grid}.says .b{text-align:left}
 .slots .b{margin-left:auto;min-height:52px;padding:0 20px}
 .faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .cube{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px;border-radius:13px;background:var(--paper);border:1.5px solid var(--line);border-top:5px solid var(--tone)}
-.cube button{height:44px;border:1.5px solid transparent;border-radius:9px;background:#fff;color:var(--ink);font-weight:700;font-size:22px;line-height:1;padding:0}
-.cube button.top{border-color:var(--tone);color:var(--tone)}
+.cube button{height:52px;border:2px solid transparent;border-radius:9px;background:#fff;color:var(--ink);font-weight:700;font-size:22px;line-height:1;padding:1px}
+.cube button.top{border-color:var(--tone)}
 .cube.used{opacity:.4}
 .cube.used button{cursor:not-allowed}
-.set-en .cube button,.set-ma .cube button,.set-en .slot,.set-ma .slot{font-family:Fredoka,sans-serif}
-.set-ka .cube button,.set-hi .cube button{font-size:25px}
-.set-ka .cube button,.set-ka .slot{font-family:"fufu ka",sans-serif}
-.set-hi .cube button,.set-hi .slot{font-family:"fufu hi",sans-serif}
 summary{cursor:pointer;font-weight:800;font-size:16px;min-height:30px}
 #parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:8px}
 #parts button{min-height:48px;border:1.5px solid var(--line);border-radius:11px;background:var(--paper);font-weight:800;line-height:1.15;padding:3px}
@@ -137,10 +143,13 @@ kbd{font:700 12px Inter;border:1px solid var(--line);border-radius:5px;padding:0
   <aside>
     <section class="card now" id="now" aria-live="polite"></section>
     <section class="card" id="ctx" aria-label="Your answer" hidden></section>
-    <section class="card" id="keys" aria-label="fufu keypad">
+    <section class="card" id="keys" aria-label="fufu buttons">
+      <h3 class="cap">On the screen panel</h3>
+      <div class="pan"><button data-k="voldown" aria-label="Volume down">− Volume</button><button data-k="volup" aria-label="Volume up">Volume +</button><button data-k="power" class="pw" aria-label="Power">⏻ Power</button></div>
+      <h3 class="cap">Keypad</h3>
       <div class="pad">
-        <button data-k="power" class="pw" aria-label="Power">⏻ Power</button><button data-k="up" aria-label="Up">▲</button><button data-k="listen" aria-label="Repeat">↻ Repeat</button>
-        <button data-k="left" aria-label="Back">◀ Back</button><button data-k="ok" class="ok">OK</button><button data-k="right" aria-label="Next">Next ▶</button>
+        <button data-k="up" aria-label="Up" style="grid-column:2">▲</button><button data-k="play" class="rd" aria-label="Play or pause" style="grid-column:4"><i class="pp" aria-hidden="true"></i><small>Play/Pause</small></button>
+        <button data-k="left" aria-label="Back">◀ Back</button><button data-k="ok" class="ok">OK</button><button data-k="right" aria-label="Next">Next ▶</button><button data-k="listen" class="rd" aria-label="Repeat"><span aria-hidden="true">↻</span><small>Repeat</small></button>
         <button data-k="down" aria-label="Down" style="grid-column:2">▼</button>
       </div>
       <div class="dots" id="dots">
@@ -152,7 +161,7 @@ kbd{font:700 12px Inter;border:1px solid var(--line);border-radius:5px;padding:0
     </section>
     <details class="card" id="jump" hidden><summary>Go to any part of the day</summary><div id="parts"></div></details>
     <section class="card buy2"><h3>See fufu with your learners</h3><p>This is one sample day. With the real fufu, learners hold the cubes in their hands.</p><p style="margin:0">Write to us: <a href="mailto:contact@paperball.academy?subject=Request%20a%20demo%20%C2%B7%20fufu">contact@paperball.academy</a> · <a href="tel:+919008855987" style="white-space:nowrap">+91 90088 55987</a></p></section>
-    <footer class="note">Keyboard: arrows, <kbd>Enter</kbd> OK, <kbd>1</kbd>–<kbd>4</kbd> dot buttons, <kbd>R</kbd> repeat, <kbd>P</kbd> power. Nothing is stored and the microphone is not used. <a href="../fufu-lab/index.html">The short cube demo</a></footer>
+    <footer class="note">Keyboard: arrows, <kbd>Enter</kbd> OK, <kbd>1</kbd>–<kbd>4</kbd> dot buttons, <kbd>Space</kbd> play and pause, <kbd>R</kbd> repeat, <kbd>+</kbd> <kbd>−</kbd> volume, <kbd>P</kbd> power. Nothing is stored and the microphone is not used. <a href="../fufu-lab/index.html">The short cube demo</a></footer>
   </aside>
 </main>
 <script>window.__errs=[];addEventListener('error',e=>__errs.push(String(e.message)+' @'+(e.filename||'').split('/').pop()+':'+e.lineno));addEventListener('unhandledrejection',e=>__errs.push('promise: '+(e.reason&&e.reason.stack||e.reason)))</script>

@@ -16,7 +16,7 @@
   const LANGS = ['en', 'ka', 'hi'], t = () => T[S.lang]
 
   // ---------- state ----------
-  const S = { mode: 'off', menu: 'lang', at: 0, lang: 'en', kids: 1, test: false, ch: 0, day: 0, items: [], i: 0, far: 0, ph: '', tries: 0, clue: false, pick: -1, links: [-1, -1, -1, -1], cur: 0, verdict: '', think: false, given: [], done: [], pic: -1, paused: false, quiet: 0, review: 0, sound: true, slots: [], sel: -1, want: -1, boot: 0 }
+  const S = { mode: 'off', menu: 'lang', at: 0, lang: 'en', kids: 1, test: false, ch: 0, day: 0, items: [], i: 0, far: 0, ph: '', tries: 0, clue: false, pick: -1, links: [-1, -1, -1, -1], cur: 0, verdict: '', think: false, given: [], done: [], pic: -1, paused: false, unheard: false, review: 0, sound: true, vol: 5, slots: [], sel: -1, want: -1, boot: 0 }
   const item = () => S.items[S.i], isBuild = (it) => !!it && it.type.startsWith('build'), isEach = (it) => it.type.endsWith('each')
   const asking = () => S.mode === 'day' && S.ph === 'ask', building = () => asking() && isBuild(item())
   const fileOf = (f) => `content/${S.lang}/${f}`, voice = (it, k) => fileOf(`${it.id}_${k}.mp3`), says = (k) => fileOf(`${S.lang}_feedback_${k}.mp3`)
@@ -24,18 +24,25 @@
 
   // ---------- sound: one player, so phones keep it unlocked ----------
   const au = new Audio(); au.preload = 'auto'
-  let queue = [], after = null, tick = 0, guard = 0
+  let queue = [], after = null, tick = 0, guard = 0, live = false // live: a voice is under way (playing or paused)
   const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
   let unlocked = false, speed = 1
   function unlock() { if (unlocked) return; unlocked = true; au.src = SILENCE; const p = au.play(); if (p) p.catch(() => { unlocked = false }) }
-  function hush() { tick++; queue = []; after = null; clearTimeout(guard); au.pause() }
-  function play(list, then) { hush(); queue = list.filter(Boolean); after = then || null; step(tick) }
+  function hush() { tick++; queue = []; after = null; live = false; clearTimeout(guard); au.pause(); if (S.paused) { S.paused = false; queueMicrotask(show) } }
+  function play(list, then) { hush(); queue = list.filter(Boolean); after = then || null; live = true; step(tick) }
+  // the Play/Pause key: the story and every voice stop and go on at the same place
+  function playPause() {
+    if (!live) return toast('No voice is playing now. Press Repeat to hear it again.')
+    S.paused = !S.paused; const my = tick
+    if (S.paused) { clearTimeout(guard); au.pause() } else { const p = au.play(); if (p) p.catch((e) => { if (my === tick && !S.paused && e.name !== 'AbortError') step(my) }) }
+    show()
+  }
   function step(my) {
     if (my !== tick) return
     clearTimeout(guard)
     const f = queue.shift()
-    if (!f) { const fn = after; after = null; if (fn) fn(); return }
-    const lost = (why) => { if (my !== tick) return; if (why === 'NotAllowedError') toast('Press any key so that the sound can start.'); else if (why !== 'AbortError') toast('This sound could not be loaded. Check the connection.'); guard = setTimeout(() => step(my), 1500) }
+    if (!f) { const fn = after; after = null; live = false; if (fn) fn(); return }
+    const lost = (why) => { if (my !== tick || S.paused) return; if (why === 'NotAllowedError') toast('Press any key so that the sound can start.'); else if (why !== 'AbortError') toast('This sound could not be loaded. Check the connection.'); guard = setTimeout(() => step(my), 1500) }
     au.onended = () => step(my); au.onerror = () => lost('load')
     au.muted = !S.sound; au.src = f; au.playbackRate = speed
     const p = au.play(); if (p) p.catch((e) => { if (e.name !== 'NotSupportedError') lost(e.name) })
@@ -71,7 +78,7 @@
   function choose(k) {
     if (k >= menuItems().length) return
     S.at = k
-    if (S.menu === 'lang') { S.lang = LANGS[k]; document.documentElement.dataset.fufu = S.lang; faceAll(S.lang); openMenu('kids', S.kids - 1) }
+    if (S.menu === 'lang') { S.lang = LANGS[k]; document.documentElement.dataset.fufu = S.lang; set = S.lang; openMenu('kids', S.kids - 1) }
     else if (S.menu === 'kids') { S.kids = k + 1; openMenu('mode') }
     else if (S.menu === 'mode') { S.test = k === 1; openMenu('subj') }
     else if (S.menu === 'subj') openMenu('ch')
@@ -98,7 +105,7 @@
   function present(i) {
     calmDown(); clearBlocks()
     S.i = i; S.far = Math.max(S.far, i); S.mode = 'day'
-    Object.assign(S, { ph: 'ask', tries: 0, clue: false, pick: -1, links: [-1, -1, -1, -1], cur: 0, verdict: '', think: false, pic: -1, paused: false, quiet: 0 })
+    Object.assign(S, { ph: 'ask', tries: 0, clue: false, pick: -1, links: [-1, -1, -1, -1], cur: 0, verdict: '', think: false, pic: -1, paused: false, unheard: false })
     const it = item(), was = S.given[i]
     if (it.type === 'ssv') return startStory()
     if (S.test && was) { if (it.type === 'mcq') S.pick = was.v; if (it.type === 'match') { S.links = was.v.slice(); S.cur = 4 } }
@@ -138,7 +145,6 @@
     if (k !== S.pic) S.pic = k
     paint()
   }
-  function pauseStory() { S.paused = !S.paused; if (S.paused) au.pause(); else au.play().catch(() => { }); show() }
 
   // ---------- answers ----------
   const slotsText = () => S.slots.map((s) => (s.c < 0 ? '_' : faceOf(s.c))).join('')
@@ -170,20 +176,15 @@
   function reveal() { const it = item(); S.ph = 'answer'; S.verdict = S.done[S.i] === 'right' ? 'right' : ''; show(); play([it.type !== 'match' && voice(it, 'ans')]) }
 
   // ---------- speaking, a demonstration: the real microphone stays closed ----------
-  let heardAt = 0
   function openMic() {
-    S.ph = 'listen'; S.verdict = ''; heardAt = performance.now(); show()
-    const my = ++S.quiet, i = S.i
-    later(5200, () => { if (S.ph === 'listen' && my === S.quiet && i === S.i) say('right') })
+    S.ph = 'listen'; S.verdict = ''; S.unheard = false; show() // no clock: fufu waits until the person chooses one of the three buttons
   }
   function say(what) {
     if (S.ph !== 'listen') return
     if (what === 'none') {
-      S.nothing = (S.nothingAt === S.i ? S.nothing : 0) + 1; S.nothingAt = S.i
       if (S.test) { S.ph = 'said'; return show() }
-      S.ph = 'judge'
-      if (S.nothing > 2) { S.nothing = 0; S.verdict = 'later'; S.done[S.i] = 'shown'; show(); return play([says('listen_answer')], () => reveal()) }
-      show(); return play([says('not_heard')], openMic)
+      S.ph = 'judge'; S.unheard = true; show()
+      return play([says('not_heard')], () => { S.unheard = false; S.ph = 'prompt'; ask(); show() }) // then the question again
     }
     const it = item(), ok = what === 'right'; S.ph = 'check'; S.think = true; show()
     later(1300, () => { if (S.ph === 'check') judge(ok, ok ? it.ANSWER : wrongWord(it)) })
@@ -202,9 +203,10 @@
       if (S.ph === 'ask' || S.ph === 'said') return play([voice(it, 'q')])
       return
     }
-    if (it.type === 'ssv') { if (k === 'ok' && S.ph === 'story') return pauseStory(); return S.ph === 'told' && k === 'ok' ? goNext() : null }
+    if (it.type === 'ssv') { if (k === 'ok' && S.ph === 'story') return playPause(); return S.ph === 'told' && k === 'ok' ? goNext() : null }
     if (S.ph === 'answer') { if (k === 'ok') goNext(); return }
     if (S.ph === 'said') { if (k === 'ok') { S.ph = 'prompt'; ask(); show() } return }
+    if (S.ph === 'listen') return toast('Choose what the learner says: right answer, wrong answer or nothing.')
     if (S.ph !== 'ask') return
     if (it.type === 'mcq') {
       if (/^opt/.test(k)) { S.pick = +k[3]; return show() }
@@ -237,9 +239,11 @@
   let offAt = 0
   function press(k) {
     unlock(); animKey(k)
-    if (S.mode === 'off') { if (k === 'power') return powerOn(); return toast('Press the red power button first.') }
+    if (S.mode === 'off') { if (k === 'power') return powerOn(); return toast('Press the red power button above the screen first.') }
     if (k === 'power') { if (performance.now() - offAt < 3000) return powerOff(); offAt = performance.now(); return toast('Press power once more to switch fufu off.') }
     if (S.mode === 'boot') return
+    if (k === 'volup' || k === 'voldown') { S.vol = clamp(S.vol + (k === 'volup' ? 1 : -1), 1, 5); au.volume = S.vol / 5; return toast(`Volume ${S.vol} of 5`) }
+    if (k === 'play') return playPause()
     if (k === 'back') k = 'left'
     if (S.mode === 'menu') return menuKey(k)
     if (S.mode === 'sample') { S.mode = 'menu'; return show() }
@@ -279,7 +283,7 @@
   const CT = 0.36, CD = 3.4, TILT = 1.2, W = 1024, H = 640
   const SC = document.createElement('canvas'); SC.width = W; SC.height = H
   const g = SC.getContext('2d'), stex = new THREE.CanvasTexture(SC); stex.anisotropy = 8
-  const conM = OFM.fufuConsole({ screenTexture: stex }), screen = conM.screen, lights = conM.lights; con.add(conM.group)
+  const conM = OFM.fufuConsole({ screenTexture: stex, keys: true }), screen = conM.screen, lights = conM.lights; con.add(conM.group)
   screen.userData = { click: 'screen' }; pickables.push(screen)
   con.rotation.x = TILT; con.position.set(0, (CD / 2) * Math.sin(TILT) + 0.1, -1.9); con.updateMatrixWorld(true)
   const SCREEN_AT = screen.getWorldPosition(V3(0, 0, 0))
@@ -287,7 +291,8 @@
 
   // the keypad, its cable, the earphones
   const kp = new THREE.Group(); kp.position.set(-3.5, 0, 1.4); scene.add(kp)
-  const kpM = OFM.keypad(), KEYS = kpM.keys; kp.add(kpM.group); pickables.push(...Object.values(KEYS)); kp.updateMatrixWorld(true)
+  const kpM = OFM.keypad({ real: true }), KEYS = { ...kpM.keys, ...conM.keys }; // volume and power are on the screen panel
+  kp.add(kpM.group); pickables.push(...Object.values(KEYS)); kp.updateMatrixWorld(true)
   { const a = V3(-0.6, 0.17, -1.09).applyMatrix4(kp.matrixWorld), b = V3(-2.47, 0, -0.45).applyMatrix4(con.matrixWorld)
     scene.add(OFM.cable([[a.x, a.y, a.z], [a.x, 0.13, a.z - 0.35], [a.x - 0.5, 0.045, a.z - 1.0], [a.x - 0.35, 0.045, a.z - 1.9], [a.x + 0.35, 0.06, a.z - 1.75], [a.x + 0.3, 0.1, a.z - 1.1], [a.x - 0.1, 0.12, a.z - 1.35], [b.x - 1.0, 0.35, b.z + 0.1], [b.x - 0.42, b.y - 0.12, b.z], [b.x, b.y, b.z]], { r: 0.034 })) }
   for (let k = 0; k < 4; k++) scene.add(OFM.earphones({ x: -6.0, z: 0.45 + k * 0.78, jack: kpM.jackAt(k).applyMatrix4(kp.matrixWorld), color: LCOL[k], n: k + 1 }))
@@ -306,32 +311,50 @@
   const ledAll = (s) => mods.forEach((_, k) => setLed(k, s))
 
   // ---------- the 12 cubes ----------
-  const C = 0.66, TONES = ['#2f6bf5', '#d8662a', '#12a06e', '#8a4fd3', '#c93a5b', '#0f8fa8']
+  const C = 0.66, TONES = ['#2f6bf5', '#c9561c', '#0f9468', '#0f7f96', '#8a4fd3', '#c93a5b'], PAIR = ['#2f6bf5', '#d8662a', '#12a06e', '#8a4fd3']
   const SIGN = { ka: '"fufu ka"', hi: '"fufu hi"', en: 'Fredoka', ma: 'Fredoka' }
   const isMark = (s) => /\p{M}/u.test(s), alone = (s) => (isMark(s) ? '\u00a0' + s : s) // a vowel sign without the dotted circle
-  let set = 'en'
+  // Every side shows all four signs: Kannada, Hindi above, English, Maths below. During a question the one in use is bright, the others are light.
+  const KINDS4 = ['ka', 'hi', 'en', 'ma'], CELL = 256
+  let set = 'en', use = ''
   const texs = new Map()
-  function faceTex(st, s, tone) {
-    const id = st + s + tone; if (texs.has(id)) return texs.get(id)
-    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')
-    x.fillStyle = tone; x.beginPath(); x.roundRect ? x.roundRect(8, 8, 240, 240, 40) : x.rect(8, 8, 240, 240); x.fill()
-    x.fillStyle = '#fff'; x.font = `700 ${st === 'en' || st === 'ma' ? 180 : 140}px ${SIGN[st]}, sans-serif`; x.textAlign = 'left'
-    const m = x.measureText(alone(s)), ink = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, tall = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min(1, 190 / ink, 190 / tall)
-    x.translate(128, 128); x.scale(k, k); x.fillText(alone(s), m.actualBoundingBoxLeft - ink / 2, m.actualBoundingBoxAscent - tall / 2)
-    const q = new THREE.CanvasTexture(c); q.anisotropy = 4; texs.set(id, q); return q
+  function signAt(x, st, s, cx, cy, size, color) {
+    x.font = `700 ${size}px ${SIGN[st]}, sans-serif`; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = color
+    const q = alone(s), m = x.measureText(q), ink = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, tall = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, k = Math.min(1, 80 / ink, 80 / tall)
+    x.save(); x.translate(cx, cy); x.scale(k, k); x.fillText(q, m.actualBoundingBoxLeft - ink / 2, m.actualBoundingBoxAscent - tall / 2); x.restore()
+  }
+  function cubeTex(c) { // the six sides of one cube in one picture, 3 x 2
+    const id = c + use; if (texs.has(id)) return texs.get(id)
+    const v = document.createElement('canvas'); v.width = CELL * 3; v.height = CELL * 2; const x = v.getContext('2d'), tone = TONES[c % 6]
+    const box4 = (a, b, w, r) => { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, w, r); else x.rect(a, b, w, w); x.fill() }
+    x.fillStyle = tone; x.fillRect(0, 0, v.width, v.height)
+    for (let f = 0; f < 6; f++) {
+      const X = (f % 3) * CELL, Y = Math.floor(f / 3) * CELL; x.fillStyle = '#fff'; box4(X + 22, Y + 22, CELL - 44, 26)
+      KINDS4.forEach((st, k) => { const cx = X + 77 + (k % 2) * 102, cy = Y + 77 + Math.floor(k / 2) * 102, on = st === use; if (on) { x.fillStyle = tone; box4(cx - 50, cy - 50, 100, 18) } signAt(x, st, D.cubes[st][c][f], cx, cy, st === 'en' || st === 'ma' ? 94 : 76, on ? '#fff' : use ? '#b3b9c6' : '#17191e') })
+    }
+    const q = new THREE.CanvasTexture(v); q.anisotropy = 8; texs.set(id, q); return q
+  }
+  // stickers on all six sides, all signs upright for the person at the desk. up = the side on top; 0 and 3, 1 and 4, 2 and 5 lie opposite
+  const skins = []
+  function skin(flat4, up) {
+    if (skins[up]) return skins[up]
+    const [r, l2, bk] = [(up + 2) % 6, (up + 5) % 6, (up + 4) % 6], q = Math.PI / 2, d = C / 2 + 0.003, M = (rx, ry, x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z).multiply(new THREE.Matrix4().makeRotationY(ry)).multiply(new THREE.Matrix4().makeRotationX(rx))
+    const at = [[up, M(0, 0, 0, d, 0)], [(up + 1) % 6, M(q, 0, 0, 0, d)], [r, M(q, q, d, 0, 0)], [l2, M(q, -q, -d, 0, 0)], [bk, M(q, Math.PI, 0, 0, -d)], [(up + 3) % 6, M(2 * q, 0, 0, -d, 0)]]
+    const P = [], N = [], U = [], base = flat4.index ? flat4.toNonIndexed() : flat4
+    for (const [f, m] of at) { const g1 = base.clone().applyMatrix4(m), u = g1.attributes.uv; P.push(...g1.attributes.position.array); N.push(...g1.attributes.normal.array); for (let i = 0; i < u.count; i++) U.push(((f % 3) + u.getX(i)) / 3, 1 - (Math.floor(f / 3) + 1 - u.getY(i)) / 2) }
+    const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); return (skins[up] = o)
   }
   const cubes = []
   function makeCubes() {
     range(12).forEach((c) => {
-      const tone = TONES[c % 6], m = OFM.cube(faceTex(set, D.cubes[set][c][0], tone), C, tone)
+      const tone = TONES[c % 6], m = OFM.cube(null, C, tone), one = m.children[1].geometry; m.remove(m.children[2]); m.userData.one = one; m.children[1].position.set(0, 0, 0); m.children[1].geometry = skin(one, 0); m.children[1].material.map = cubeTex(c)
       const home = V3(-1.75 + (c % 6) * 0.98, C / 2, 2.78 + Math.floor(c / 6) * 0.98)
-      m.userData = { click: 'cube', c, tone, face: 0, slot: -1, fixed: false, home, fly: 0, busy: false }
+      m.userData = { click: 'cube', c, tone, one, face: 0, slot: -1, fixed: false, home, fly: 0, busy: false }
       m.position.copy(home); scene.add(m); cubes.push(m); pickables.push(m)
     })
   }
   const faceOf = (c) => D.cubes[set][c][cubes[c].userData.face]
-  function topOf(m) { const u = m.userData; m.children[1].material.map = faceTex(set, faceOf(u.c), u.tone); m.children[1].material.needsUpdate = true }
-  function faceAll(st) { set = st; cubes.forEach(topOf) }
+  function topOf(m) { const u = m.userData, q = m.children[1]; q.geometry = skin(u.one, u.face); q.material.map = cubeTex(u.c); q.material.needsUpdate = true }
   function turnTo(c, f) {
     const m = cubes[c], u = m.userData; if (u.face === f) return
     u.face = f; tween(0.3, (k) => { m.rotation.x = k < 0.5 ? -k * Math.PI : (1 - k) * Math.PI; if (k >= 0.5) topOf(m) }, () => { m.rotation.x = 0; topOf(m) })
@@ -345,11 +368,11 @@
     if (building()) { const nx = nextSlot(); S.slots.forEach((s, k) => setLed(k, k === nx ? 'next' : '')) }
   }
   function clearBlocks() {
-    S.sel = -1; S.want = -1; S.slots = []; ledAll('')
-    cubes.forEach((m) => { const u = m.userData; u.fixed = false; if (u.slot >= 0) { u.slot = -1; flyTo(m, u.home) } })
+    S.sel = -1; S.want = -1; S.slots = []; ledAll(''); use = '' // before a question all four signs are clear
+    cubes.forEach((m) => { const u = m.userData; u.fixed = false; if (u.slot >= 0) { u.slot = -1; flyTo(m, u.home) } topOf(m) })
   }
   function setBlocks(it) {
-    const p = Array.from(it.PATTERN); buildChain(p.length); set = it.set
+    const p = Array.from(it.PATTERN); buildChain(p.length); set = use = it.set
     cubes.forEach((m) => { m.userData.face = Math.floor(Math.random() * 6) })
     S.slots = p.map(() => ({ c: -1 }))
     if (it.plan) p.forEach((q, k) => { if (q === '_') return; const [c, f] = it.plan[k]; cubes[c].userData.face = f; cubes[c].userData.fixed = true; put(c, k) }) // letters that are given
@@ -385,7 +408,7 @@
   // ---------- tweens and camera ----------
   const tweens = [], ease = (k) => (k < 0.5 ? 2 * k * k : 1 - ((-2 * k + 2) ** 2) / 2)
   function tween(dur, fn, done) { if (calm) { fn(1); done && done(); return } tweens.push({ t0: performance.now(), dur: dur * 1000, fn, done }) }
-  function animKey(n) { const k = KEYS[n]; if (k) tween(0.22, (q) => kpM.press(n, Math.sin(Math.PI * q))) }
+  function animKey(n) { const k = KEYS[n]; if (k) tween(0.22, (q) => { k.position.y = k.userData.y0 - k.userData.travel * Math.sin(Math.PI * q) }) }
   const VW = (tgt, dir, w, h) => ({ tgt: V3(...tgt), dir: V3(...dir).normalize(), w, h })
   const VIEWS = {
     home: VW([-1.0, 0.95, 0.4], [0.02, 0.56, 0.83], 5.6, 3.6),
@@ -433,6 +456,7 @@
     g.lineCap = 'round'; for (const r of [7, 14, 21]) { g.beginPath(); g.arc(29, 88, r, -Math.PI * 0.75, -Math.PI * 0.25); g.stroke() }
     g.beginPath(); g.arc(29, 88, 2.5, 0, 7); g.fill()
     if (S.think) for (let k = 0; k < 3; k++) { g.fillStyle = Math.floor(performance.now() / 180) % 3 === k ? INK : GREY; g.beginPath(); g.arc(17 + k * 12, 140, 4.5, 0, 7); g.fill() }
+    if (S.paused) { g.fillStyle = BLUE; rr(9, 158, 40, 34, 10); g.fill(); g.fillStyle = '#fff'; g.fillRect(21, 166, 5, 18); g.fillRect(32, 166, 5, 18) }
     if (S.mode !== 'day') return
     const it = item()
     if (S.kids > 1 && it.type !== 'ssv') {
@@ -484,7 +508,7 @@
   function pageDay() {
     const it = item()
     if (S.ph === 'answer') { pageAnswer(it); return corners(true, 'on') }
-    const say = it.type === 'speakeach'
+    const say = it.type === 'speakeach', live = S.ph === 'listen'
     const q = say ? 0 : text(it.QUESTION, X0, 24, FW, 156, { size: 44, weight: 700 }), top = 24 + q + 16, bottom = S.test || isBuild(it) ? 580 : 508
     if (it.type === 'mcq') {
       const pw = it.IMAGE ? 400 : 0, h = Math.min(104, (bottom - top - 30) / 4)
@@ -499,11 +523,11 @@
     }
     if (say) {
       text(nice(it.PROMPT), X0, 40, FW, 250, { size: 170, weight: 600, align: 'center', mid: true })
-      const cx = (X0 + X1) / 2, cy = 400, live = S.ph === 'listen'; g.fillStyle = live ? BLUE : SOFT; g.beginPath(); g.arc(cx, cy, 62, 0, 7); g.fill()
+      const cx = (X0 + X1) / 2, cy = live ? 390 : 400; g.fillStyle = live ? BLUE : SOFT; g.beginPath(); g.arc(cx, cy, 62, 0, 7); g.fill()
       g.strokeStyle = g.fillStyle = live ? '#fff' : GREY; g.lineWidth = 7; rr(cx - 13, cy - 36, 26, 46, 13); g.fill(); g.beginPath(); g.arc(cx, cy - 6, 25, 0.25, Math.PI - 0.25); g.stroke(); g.beginPath(); g.moveTo(cx, cy + 20); g.lineTo(cx, cy + 36); g.stroke()
-      if (live) { g.fillStyle = BLUE; for (const s of [-1, 1]) for (let k = 0; k < 7; k++) { const a = 14 + 34 * Math.abs(Math.sin(performance.now() / 170 + k * 1.3 + s)); rr(cx + s * (92 + k * 22) - 5, cy - a / 2, 10, a, 5); g.fill() } }
-      text(live ? t().listen : S.ph === 'check' ? t().check : S.ph === 'said' ? (S.given[S.i] ? t().yes : t().no) : '', X0, 484, FW, 56, { size: 34, align: 'center', mid: true })
-      chip(t().demo, cx + 362, cy - 21, ORANGE)
+      if (live) { g.fillStyle = '#fdeedd'; rr(X0 + 10, 482, FW - 20, 92, 18); g.fill(); g.strokeStyle = ORANGE; g.lineWidth = 4; g.stroke(); text('Demo: the mic is off. Choose what the learner says.', X0 + 20, 482, FW - 40, 92, { size: 32, weight: 700, align: 'center', mid: true }) }
+      text(live ? '' : S.ph === 'check' ? t().check : S.ph === 'said' ? (S.given[S.i] ? t().yes : t().no) : '', X0, 484, FW, 56, { size: 34, align: 'center', mid: true })
+      if (!live) chip(t().demo, cx + 362, cy - 21, ORANGE)
     }
     if (S.clue) { g.fillStyle = '#fdeedd'; rr(X0, 520, FW, 66, 14); g.fill(); g.strokeStyle = ORANGE; g.lineWidth = 2.5; g.stroke(); g.fillStyle = ORANGE; g.beginPath(); g.arc(X0 + 36, 553, 18, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = F(800, 26); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', X0 + 36, 554); text(it.HINT, X0 + 70, 520, FW - 90, 66, { size: 30, mid: true }) }
     if (S.test) { g.font = F(600, 24); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = S.given[S.i] ? INK : GREY; g.fillText(`${S.i + 1} / ${S.items.length}   ·   ${S.given[S.i] ? '● ' + t().yes : '○ ' + t().no}`, (X0 + X1) / 2, 613) }
@@ -514,7 +538,7 @@
     const gap = 10, h = (bottom - top - gap * 3 - (truth ? 0 : 58)) / 4, lw = 356, rw = 402, rx = X1 - rw, act = live ? links.indexOf(-1) : -1
     it.left.forEach((s, k) => { const y = top + k * (h + gap); box(X0, y, lw, h, k === act); text(nice(s), X0 + 18, y, lw - 36, h, { size: 34, mid: true }) })
     it.right.forEach((s, k) => { const y = top + k * (h + gap); box(rx, y, rw, h, live && S.cur === k); text(nice(s), rx + 24, y, rw - 40, h, { size: 34, mid: true }) })
-    links.forEach((r, l) => { if (r < 0) return; const a = [X0 + lw, top + l * (h + gap) + h / 2], b = [rx, top + r * (h + gap) + h / 2]; g.strokeStyle = truth ? GREEN : TONES[l]; g.lineWidth = 6; if (truth) g.setLineDash([14, 10]); g.beginPath(); g.moveTo(...a); g.bezierCurveTo(a[0] + 50, a[1], b[0] - 50, b[1], ...b); g.stroke(); g.setLineDash([]); g.fillStyle = truth ? GREEN : TONES[l]; for (const p of [a, b]) { g.beginPath(); g.arc(...p, 9, 0, 7); g.fill() } })
+    links.forEach((r, l) => { if (r < 0) return; const a = [X0 + lw, top + l * (h + gap) + h / 2], b = [rx, top + r * (h + gap) + h / 2]; g.strokeStyle = truth ? GREEN : PAIR[l]; g.lineWidth = 6; if (truth) g.setLineDash([14, 10]); g.beginPath(); g.moveTo(...a); g.bezierCurveTo(a[0] + 50, a[1], b[0] - 50, b[1], ...b); g.stroke(); g.setLineDash([]); g.fillStyle = truth ? GREEN : PAIR[l]; for (const p of [a, b]) { g.beginPath(); g.arc(...p, 9, 0, 7); g.fill() } })
     if (!truth) { const full = !links.includes(-1), on = live && S.cur === 4, y = bottom - 48, x = (X0 + X1) / 2 - 150; g.fillStyle = on ? INK : '#fff'; rr(x, y, 300, 48, 24); g.fill(); g.lineWidth = 2; g.strokeStyle = full ? INK : LINE; g.stroke(); text(t().send, x, y, 300, 48, { size: 28, weight: 700, align: 'center', mid: true, color: on ? '#fff' : full ? INK : LINE }) }
   }
   function pageAnswer(it) {
@@ -555,7 +579,7 @@
   function now() {
     const it = S.mode === 'day' ? item() : null
     switch (S.mode) {
-      case 'off': return ['Switch fufu on', 'Press the red power button, on the keypad on the desk or here.']
+      case 'off': return ['Switch fufu on', 'Press the red power button above the screen, on the desk or here.']
       case 'boot': return ['fufu is starting', 'One moment.']
       case 'menu': return [{ lang: 'Choose a language', kids: 'How many learners?', mode: 'Course or test?', subj: 'Choose the subject', ch: 'Choose a chapter', day: 'Choose a day' }[S.menu], { lang: 'Press a dot button: one dot for the first line, two dots for the second line.', kids: 'One to four learners share one fufu. Each one gets a turn.', mode: 'In the course fufu helps after a wrong answer. In a test fufu says nothing until the end.', subj: 'This sample has Phonics.', ch: 'The sample day is in Chapter 1. ▲ ▼ show more chapters.', day: 'Open the day with the star ★. It is the one with content.' }[S.menu]]
       case 'sample': return ['A sample', 'Only Chapter 1, Day 1 has content. Press Back and open the day with the ★.']
@@ -565,28 +589,30 @@
       case 'review': return [`Answer ${S.review + 1} of ${S.items.length}`, 'What was given, and the right answer. ▶ for the next one.']
     }
     const who = S.kids > 1 ? (isEach(it) ? `Learner ${it.n}: ` : it.type === 'ssv' ? '' : 'Everyone: ') : ''
-    if (it.type === 'ssv') return [KIND.ssv, S.ph === 'told' ? 'The story is over. Press ▶ for the first question.' : S.paused ? 'Paused. Press OK to go on.' : 'Listen and look. OK makes a pause.']
+    if (it.type === 'ssv') return [KIND.ssv, S.ph === 'told' ? 'The story is over. Press ▶ for the first question.' : S.paused ? 'Paused. Press Play/Pause to go on.' : 'Listen and look. Play/Pause stops the story and starts it again.']
     if (S.ph === 'answer') return ['The answer', 'fufu shows it and says it. Press ▶ when everyone is ready.']
     if (S.verdict === 'again' && S.ph === 'judge') return ['Try again', 'A second and a third try are fine.']
+    if (S.unheard) return ['Not heard', 'fufu heard nothing. It asks the question again.']
     if (S.ph === 'judge') return [S.verdict === 'right' ? 'Right!' : 'fufu is checking', S.verdict === 'later' ? 'fufu will show the answer now.' : '']
     const again = !S.test && S.tries ? ` Try ${S.tries + 1} of ${TRIES}.` : '', done = S.test && S.given[S.i] ? ' Answered. You can change it, or press ▶.' : ''
     return [who + KIND[it.type], ({
       mcq: 'Press a dot button, then OK.', match: 'The marked one on the left is waiting. ▲ ▼ move on the right side, OK makes the pair. Then press OK on Check.',
       buildeach: 'Put blocks in the slots, then press OK.', buildgroup: 'Put blocks in the slots, then press OK.',
-      speakeach: S.ph === 'listen' ? 'The microphone is open. Say it, or choose below what fufu should hear.' : S.ph === 'check' ? 'fufu checks what it heard.' : S.ph === 'said' ? 'Press OK to say it again, or ▶ for the next one.' : 'First listen to the question. Then the microphone opens.',
+      speakeach: S.ph === 'listen' ? 'The mic is off in this demo. Choose below what the learner says. fufu waits for you.' : S.ph === 'check' ? 'fufu checks what it heard.' : S.ph === 'said' ? 'Press OK to say it again, or ▶ for the next one.' : 'First listen to the question. Then choose what the learner says.',
     })[it.type] + again + done]
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-  let lastCtx = '', allFaces = null
+  const four = (c, f) => `<span class="q" aria-hidden="true">${KINDS4.map((st) => `<b class="${st}${st === set ? ' on' : ''}${isMark(D.cubes[st][c][f]) ? ' mk' : ''}">${esc(alone(D.cubes[st][c][f]))}</b>`).join('')}</span>` // the four signs of one side
+  let lastCtx = ''
   function ctx() {
     if (S.mode !== 'day') return ''
     const it = item()
     if (it.type === 'ssv' && S.ph === 'story') return `<div class="row"><button class="b pri" data-a="pause">${S.paused ? '▶ Go on' : '❚❚ Pause'}</button><button class="b" data-a="skip">Skip the story</button></div>`
-    if (S.ph === 'listen') return `<p class="small"><span class="tagd">Demo</span> The real microphone of your computer or phone stays closed. Choose what fufu hears, or wait: then fufu hears the right answer.</p><div class="row"><button class="b pri" data-a="say-right" lang="${S.lang}">“${esc(nice(it.ANSWER))}”</button><button class="b" data-a="say-wrong" lang="${S.lang}">“${esc(wrongWord(it))}”</button><button class="b" data-a="say-none">Say nothing</button></div>`
+    if (S.ph === 'listen') return `<p class="small"><span class="tagd">Demo</span> The mic is off. Choose what the learner says.</p><div class="row says"><button class="b" data-a="say-right">Right answer: <span lang="${S.lang}">“${esc(nice(it.ANSWER))}”</span></button><button class="b" data-a="say-wrong">Wrong answer: <span lang="${S.lang}">“${esc(wrongWord(it))}”</span></button><button class="b" data-a="say-none">Say nothing</button></div>`
     if (!building()) return ''
-    const st = set, slots = S.slots.map((s, k) => `<button class="slot${s.c < 0 ? ' empty' : ''}${k === nextSlot() ? ' next' : ''}" data-slot="${k}" aria-label="Slot ${k + 1}${s.c < 0 ? ', empty' : ''}" ${s.c < 0 ? '' : `style="background:${cubes[s.c].userData.tone}"`}>${s.c < 0 ? '' : esc(alone(faceOf(s.c)))}${s.c >= 0 && cubes[s.c].userData.fixed ? '<i>given</i>' : ''}</button>`).join('')
-    const list = cubes.map((m, c) => { const u = m.userData; return `<div class="cube${u.slot >= 0 ? ' used' : ''}" style="--tone:${u.tone}">${D.cubes[st][c].map((s, f) => `<button data-c="${c}" data-f="${f}" aria-label="Cube ${c + 1}, ${esc(s)}"${u.slot >= 0 ? ' disabled' : ''}${f === u.face ? ' class="top"' : ''}>${esc(alone(s))}</button>`).join('')}</div>` }).join('')
-    return `<div class="slots set-${st}">${slots}<button class="b pri" data-a="ok">OK</button></div><p class="small">12 cubes, 6 sides each. Press a side: the cube turns and goes into the slot. Press a slot to take it out.</p><div class="faces set-${st}">${list}</div>`
+    const st = set, slots = S.slots.map((s, k) => `<button class="slot${s.c < 0 ? ' empty' : ''}${k === nextSlot() ? ' next' : ''}" data-slot="${k}" aria-label="Slot ${k + 1}${s.c < 0 ? ', empty' : ', ' + esc(faceOf(s.c))}" ${s.c < 0 ? '' : `style="--tone:${cubes[s.c].userData.tone}"`}>${s.c < 0 ? '' : four(s.c, cubes[s.c].userData.face)}${s.c >= 0 && cubes[s.c].userData.fixed ? '<i>given</i>' : ''}</button>`).join('')
+    const list = cubes.map((m, c) => { const u = m.userData; return `<div class="cube${u.slot >= 0 ? ' used' : ''}" style="--tone:${u.tone}">${D.cubes[st][c].map((s, f) => `<button data-c="${c}" data-f="${f}" aria-label="Cube ${c + 1}, ${esc(s)}"${u.slot >= 0 ? ' disabled' : ''}${f === u.face ? ' class="top"' : ''}>${four(c, f)}</button>`).join('')}</div>` }).join('')
+    return `<div class="slots set-${st}">${slots}<button class="b pri" data-a="ok">OK</button></div><p class="small">12 cubes, 6 sides each. Every side has a Kannada, a Hindi, an English and a Maths sign; the bright one counts now. Press a side: the cube turns and goes into the slot. Press a slot to take it out.</p><div class="faces set-${st}">${list}</div>`
   }
   function show() {
     rest(); paint()
@@ -610,17 +636,17 @@
     const b = e.target.closest('button'); if (!b) return
     const d = b.dataset; unlock()
     if (d.slot) tapSlot(+d.slot); else if (d.f) tapFace(+d.c, +d.f)
-    else if (d.a === 'ok') press('ok'); else if (d.a === 'pause') pauseStory(); else if (d.a === 'skip') { hush(); S.pic = item().pics.length - 1; S.ph = 'told'; show() }
+    else if (d.a === 'ok') press('ok'); else if (d.a === 'pause') playPause(); else if (d.a === 'skip') { hush(); S.pic = item().pics.length - 1; S.ph = 'told'; show() }
     else if (d.a) say(d.a.slice(4))
   })
   $('parts').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b && S.mode === 'day') present(+b.dataset.i) })
   $('snd').addEventListener('click', () => { S.sound = !S.sound; au.muted = !S.sound; const b = $('snd'); b.setAttribute('aria-pressed', S.sound); b.setAttribute('aria-label', S.sound ? 'Sound on' : 'Sound off'); b.querySelector('.lbl').textContent = S.sound ? 'Sound on' : 'Sound off'; b.querySelector('.ic').textContent = S.sound ? '🔊' : '🔇' })
   $('view').addEventListener('click', () => { userMoved = false; $('view').hidden = true; camTo(viewName()) })
-  document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'day' && S.ph === 'story' && !S.paused) pauseStory() })
+  document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'day' && S.ph === 'story' && live && !S.paused) playPause() })
   addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return
     const on = e.target.closest && e.target.closest('button,a,summary')
-    const k = /^[1-4]$/.test(e.key) ? 'opt' + (e.key - 1) : { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Escape: 'back', p: 'power', P: 'power', r: 'listen', R: 'listen' }[e.key] || (e.key === 'Enter' && !on ? 'ok' : '')
+    const k = /^[1-4]$/.test(e.key) ? 'opt' + (e.key - 1) : { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Escape: 'back', p: 'power', P: 'power', r: 'listen', R: 'listen', '+': 'volup', '-': 'voldown' }[e.key] || (e.key === 'Enter' && !on ? 'ok' : e.key === ' ' && !on ? 'play' : '')
     if (!k || (e.repeat && !/^(up|down)$/.test(k))) return
     e.preventDefault(); press(k)
   })
@@ -657,10 +683,10 @@
     for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i], k = Math.min(1, (n - w.t0) / w.dur); w.fn(ease(Math.max(0, k))); if (k >= 1) { tweens.splice(i, 1); w.done && w.done() } }
     if (camTween) { const k = Math.min(1, (n - camTween.t0) / 900), e = ease(Math.max(0, k)); camera.position.lerpVectors(camTween.p0, camTween.p1, e); controls.target.lerpVectors(camTween.q0, camTween.q1, e); if (k >= 1) camTween = null }
     const on = S.mode !== 'off', it = S.mode === 'day' ? item() : null
-    if (n - drawn > 110) { drawn = n; if (S.mode === 'day' && S.ph === 'story') storyClock(); else if (S.think || S.ph === 'listen' && on) paint() }
+    if (n - drawn > 110) { drawn = n; if (S.mode === 'day' && S.ph === 'story') storyClock(); else if (S.think) paint() }
     lights.forEach((m, k) => { const lit = on && k < S.kids, cur = lit && it && it.type !== 'ssv' && (!isEach(it) || it.n - 1 === k); const c = lit ? new THREE.Color(LCOL[k]) : GREYL; m.material.color.copy(c); m.material.emissive.copy(lit ? c : NONE); m.material.emissiveIntensity = cur ? 0.6 + (calm ? 0 : 0.4 * Math.sin(n / 180)) : lit ? 0.18 : 0 })
     const led = kpM.leds[0].material; led.emissive.setHex(on ? 0xff3b2b : 0); led.emissiveIntensity = on ? 0.9 : 0; led.color.setHex(on ? 0xff5a4a : 0x5a2420)
-    kpM.light('power', on ? null : '#ff2a1a', calm ? 0.5 : 0.5 + 0.5 * Math.sin(n / 260))
+    { const m = conM.keys.power.children[0].material; m.emissive.set(on ? 0 : '#ff2a1a'); m.emissiveIntensity = on ? 0 : 0.45 * (calm ? 0.5 : 0.5 + 0.5 * Math.sin(n / 260)) }
     controls.update(); renderer.render(scene, camera)
   }
 

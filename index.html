@@ -31,7 +31,7 @@
 .oh-player{position:relative;max-width:1000px;margin-inline:auto;aspect-ratio:16/9;overflow:hidden;border-radius:clamp(20px,3vw,34px);background:#0d1226;box-shadow:0 44px 70px -48px #000}
 .oh-player video{display:block;width:100%;height:100%;object-fit:cover}
 .oh-cover{position:absolute;inset:0;display:grid;place-items:center;align-content:center;width:100%;border:0;padding:0;color:#fff;cursor:pointer}
-.oh-cover{background:linear-gradient(180deg,#0d122600 40%,#0d122699),url(media/home/film-cover.jpg) center/cover}
+.oh-cover{background:linear-gradient(180deg,#0d122600 40%,#0d122699),url(media/home/film-thumbnail.jpg) center/cover}
 .oh-cover i{display:grid;place-items:center;width:clamp(64px,8vw,96px);aspect-ratio:1;border-radius:50%;background:var(--fu-coral);box-shadow:0 7px 0 #a8432f;transition:translate .2s}
 .oh-cover:hover i{translate:0 -3px}
 .oh-cover i:after{content:"";margin-left:.35em;border-left:26px solid #fff;border-block:16px solid transparent}
@@ -86,7 +86,7 @@
 <div class="of-prods">
 <article class="of-prod of-prod--fufu is-coral">
 <!-- VIDEO PLACEHOLDER: fufu explainer video, 16:9. Replace everything inside this div with the video player. Use media/home/fufu.jpg as the cover picture. -->
-<div class="of-prod__film oh-vid" data-video="fufu-explainer"><video src="media/home/fufu-video.mp4" poster="media/home/fufu-cover.jpg" preload="none" playsinline aria-label="fufu video"></video><button type="button" class="oh-vplay" aria-label="Play the fufu video"><i aria-hidden="true"></i></button></div>
+<div><div class="of-prod__film oh-vid" data-video="fufu-explainer"><video src="media/home/fufu-video.mp4" poster="media/home/fufu-cover.jpg" preload="none" playsinline aria-label="fufu video"></video><button type="button" class="oh-vplay" aria-label="Play the fufu video"><i aria-hidden="true"></i></button></div><p style="margin:12px 4px 0"><a href="fufu.html#fufu-see" style="display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:color-mix(in srgb,var(--tone) 75%,var(--fu-ink));text-underline-offset:4px">Watch the full fufu film (2:48)</a></p></div>
 <div class="of-prod__text"><p class="of-prod__kicker">Grades 1–5 · Evening schools · Adult learners</p>
 <h3 class="of-prod__name">fufu</h3><p class="of-prod__title">Building strong foundations.</p>
 <p class="of-prod__lead">A multilingual learning device with physical cubes.</p>
@@ -103,7 +103,7 @@
 </div></div></section>
 
 <section class="fu-sect oh-film" id="film" aria-labelledby="film-h"><div class="fu-wrap"><h2 class="fu-h2" id="film-h">Our approach <span class="fu-mark">to learning</span></h2><p class="fu-lead">The curriculum comes first. The technology is built around it.</p><div class="oh-player">
-<video preload="none" playsinline poster="media/home/film-cover.jpg" src="media/home/brand-film.mp4" aria-label="Film about learning"></video>
+<video preload="none" playsinline poster="media/home/film-thumbnail.jpg" src="media/home/brand-film.mp4" aria-label="Film about learning"></video>
 <button class="oh-cover" type="button" aria-label="Play the film"><i></i></button>
 </div></div></section>
 

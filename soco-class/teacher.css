@@ -1,0 +1,30 @@
+.teacher svg{display:block;width:100%;height:auto;overflow:visible}
+.teacher .p-idle,.teacher .p-wave,.teacher .p-point,.teacher .p-cheer,.teacher .p-think,.teacher .m-open,.teacher .m-small,.teacher .m-think,.teacher .tl{display:none}
+.teacher[data-pose=idle] .p-idle,.teacher[data-pose=wave] .p-wave,.teacher[data-pose=point] .p-point,.teacher[data-pose=cheer] .p-cheer,.teacher[data-pose=think] .p-think{display:inline}
+.teacher[data-pose=cheer] .m-smile,.teacher[data-pose=think] .m-smile{display:none}.teacher[data-pose=cheer] .m-open,.teacher[data-pose=think] .m-think{display:inline}
+.teacher .th{transform-origin:180px 210px;transition:transform .35s}.teacher[data-pose=think] .th{transform:rotate(5deg)}.teacher[data-pose=point] .th{transform:rotate(3deg)}.teacher[data-pose=wave] .th{transform:rotate(-3deg)}
+.teacher .tr{transition:transform .25s}.teacher[data-pose=cheer] .tr,.teacher[data-pose=wave] .tr{transform:translateY(-3px)}.teacher[data-pose=think] .ti{transform:translate(3px,-2px)}
+@media (prefers-reduced-motion:no-preference){
+  .teacher .tb{transform-origin:180px 440px;animation:tbreathe 3.6s ease-in-out infinite}.teacher[data-pose=cheer] .tb{animation:thop .5s ease-out 2}
+  .teacher .tl{display:inline;opacity:0;animation:tblink 4.2s infinite}
+  .teacher .tw{transform-origin:332px 256px;animation:twave .55s ease-in-out infinite alternate}.teacher .tp{animation:tpoint .7s ease-in-out infinite alternate}
+  .teacher.talk .m-smile,.teacher.talk .m-think{display:none!important}.teacher.talk .m-open{display:inline;animation:tm .34s steps(1) infinite}.teacher.talk .m-small{display:inline;animation:tm .34s steps(1) -.17s infinite}
+}
+@keyframes tbreathe{50%{transform:scaleY(1.008)}}@keyframes thop{40%{transform:translateY(-14px)}}@keyframes tblink{0%,95%,100%{opacity:0}96%,98.5%{opacity:1}}
+@keyframes twave{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}@keyframes tpoint{to{transform:translate(5px,-4px)}}@keyframes tm{0%{opacity:1}50%,100%{opacity:0}}
+/* her place in the picture (wide) and beside the text (small) */
+#guide{z-index:2;position:absolute;left:0;bottom:0;width:var(--pad,0);display:none;flex-direction:column;justify-content:flex-end;max-height:calc(100% - 58px);pointer-events:none;padding-left:6px}
+.side #guide{display:flex}#guide .teacher{width:120%;margin:0 0 -8px -11%;filter:drop-shadow(0 4px 10px rgba(20,33,61,.22))}
+#bub{position:relative;flex:none;margin:0 0 14px 8px;padding:11px 14px;border-radius:18px;background:#fff;color:#1d2433;font-size:1rem;line-height:1.4;box-shadow:0 4px 16px rgba(20,33,61,.22)}
+#bub:after{content:"";position:absolute;left:46%;bottom:-11px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+#bub>b{display:block;margin:0 0 4px;color:#12805f}#bub>b.no{color:#c9402c}
+.side #body .say,.side #body .pick2+.note{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
+body:not(.side) .say{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:end;padding:0;border:0;background:none}
+body:not(.side) .say p{align-self:center;margin:0 0 6px;padding:10px 13px;border-radius:16px 16px 16px 4px;background:var(--card);border:1.5px solid var(--line)}
+.say .seat{display:block;width:84px;height:84px;overflow:hidden}.say .seat .teacher{width:150px;margin:-6px 0 0 -34px}
+@media (prefers-reduced-motion:no-preference){#bub.pop{animation:bpop .28s cubic-bezier(.3,1.5,.5,1)}}
+@keyframes bpop{from{transform:translateY(10px) scale(.92);opacity:.3}}
+@media (max-height:640px){#guide .teacher{width:88%;margin-left:-4%}#bub{font-size:.92rem;padding:9px 12px}}
+body:not(.side) .say+.won{display:none}
+.say .seat .p-wave,.say .seat .p-point,.say .seat .p-cheer{display:none!important}.say .seat .teacher:not([data-pose=think]) .p-idle{display:inline}
+@media (max-height:520px) and (orientation:landscape){body:not(.side) .say{grid-template-columns:58px minmax(0,1fr)}.say .seat{width:58px;height:58px}.say .seat .teacher{width:104px;margin:-4px 0 0 -23px}}
