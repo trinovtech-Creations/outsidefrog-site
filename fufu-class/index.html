@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>fufu classroom – 3D course</title>
-<meta name="description" content="A 3D classroom for fufu: open every part, learn with cubes step by step, and build the answer yourself.">
+<title>fufu classroom in 3D | Outside Frog</title>
+<meta name="description" content="A 3D classroom for fufu: open every part, see how it works, and try a sample day.">
 <link rel="icon" type="image/png" sizes="512x512" href="../favicon-of.png"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-of-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <script>(function(){var a=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=(a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'})()</script>
-<link rel="preload" href="../soco-class/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../soco-class/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../soco-class/fonts.css?v=a0e74116">
-<link rel="stylesheet" href="../soco-class/teacher.css?v=a0e74116">
+<link rel="preload" href="../soco-class/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../soco-class/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../soco-class/fonts.css?v=7c87896b">
+<link rel="stylesheet" href="../soco-class/teacher.css?v=7c87896b">
 <style>
 :root{--bg:#fff8ec;--card:#fff;--soft:#f4efe4;--ink:#1d2433;--mute:#5b6476;--line:#e6dccb;--coral:#d9482f;--sky:#2f6bdc;--sun:#ffc531;--mint:#12805f;--scene:#cfe6ff;color-scheme:light}
 :root[data-theme=dark]{--bg:#0f1726;--card:#16213a;--soft:#1c2945;--ink:#eef2fa;--mute:#a9b6cc;--line:#2b3a55;--sky:#8bb6ff;--mint:#5fe0b4;--scene:#0c1424;color-scheme:dark}
@@ -88,6 +88,9 @@ h2{margin:0 0 6px;font:700 1.45rem/1.2 Fredoka,sans-serif}h3{margin:18px 0 8px;f
   #tags span{font-size:.75rem;padding:2px 8px}
 }
 @media (max-height:520px) and (orientation:landscape){.top{padding:3px 12px}.top h1{font-size:1.2rem}main{grid-template-columns:minmax(0,1fr) minmax(270px,42%);grid-template-rows:minmax(0,1fr)}#panel{border-top:0;border-left:1px solid var(--line)}#body{padding:8px 12px}#nav{padding:5px 12px}.btn{min-height:44px}#view{top:6px;left:6px}.steps i{display:none}.steps button{min-height:44px;align-content:center}#tags span{font-size:.72rem;padding:1px 7px}.top button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.lv{text-decoration:none;color:inherit}.soon{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}
+.soon li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-weight:600}
+.soon small{flex:none;padding:3px 11px;border-radius:999px;background:var(--soft);color:var(--mute);font-size:.8rem;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -108,21 +111,21 @@ h2{margin:0 0 6px;font:700 1.45rem/1.2 Fredoka,sans-serif}h3{margin:18px 0 8px;f
   </div>
   <section id="panel" aria-label="Lesson"><div id="body"></div><div id="nav" hidden></div></section>
 </main>
-<script src="../soco-class/three.min.js?v=a0e74116"></script>
-<script src="../soco-class/models.js?v=a0e74116"></script>
-<script>SoCoModels.v='?v=a0e74116'</script>
-<script src="../soco-class/stage.js?v=a0e74116"></script>
-<script src="../soco-class/shapes.js?v=a0e74116"></script>
-<script src="../soco-class/bench.js?v=a0e74116"></script>
-<script src="../soco-class/teacher.js?v=a0e74116"></script>
-<script src="lab.js?v=a0e74116"></script>
-<script src="parts/console.js?v=a0e74116"></script>
-<script src="parts/keypad.js?v=a0e74116"></script>
-<script src="parts/cube.js?v=a0e74116"></script>
-<script src="parts/slot.js?v=a0e74116"></script>
-<script src="parts/ear.js?v=a0e74116"></script>
-<script src="parts/set.js?v=a0e74116"></script>
-<script src="grades.js?v=a0e74116"></script>
-<script src="../soco-class/class.js?v=a0e74116"></script>
+<script src="../soco-class/three.min.js?v=7c87896b"></script>
+<script src="../soco-class/models.js?v=7c87896b"></script>
+<script>SoCoModels.v='?v=7c87896b'</script>
+<script src="../soco-class/stage.js?v=7c87896b"></script>
+<script src="../soco-class/shapes.js?v=7c87896b"></script>
+<script src="../soco-class/bench.js?v=7c87896b"></script>
+<script src="../soco-class/teacher.js?v=7c87896b"></script>
+<script src="lab.js?v=7c87896b"></script>
+<script src="parts/console.js?v=7c87896b"></script>
+<script src="parts/keypad.js?v=7c87896b"></script>
+<script src="parts/cube.js?v=7c87896b"></script>
+<script src="parts/slot.js?v=7c87896b"></script>
+<script src="parts/ear.js?v=7c87896b"></script>
+<script src="parts/set.js?v=7c87896b"></script>
+<script src="grades.js?v=7c87896b"></script>
+<script src="../soco-class/class.js?v=7c87896b"></script>
 </body>
 </html>

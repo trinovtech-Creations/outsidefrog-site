@@ -4,7 +4,10 @@
   'use strict';
   const T = THREE, M = window.SoCoModels, C = window.SoCoClass, V = C.V, PI = Math.PI, F = (window.FufuClass = {}), U = (C.unit = 0.66 / 29), P = (F.P = 45 * U), Z = 1.5;
   C.base = '../soco-class/'; C.needs = ['fufu-cube', 'fufu-slot'];
-  C.brand = { name: 'fufu', home: 'set', lead: 'Learn with cubes you can hold. See each lesson step by step in 3D, try it, then build it yourself.', units: (n) => `${n} lessons and 1 star lesson`, board: (n) => `${n} lessons to learn and build`, won: 'You learned and built every lesson.', play: 'Try a sample day on fufu', foot: 'These are sample lessons for this page. The lessons on the real fufu can be different.' };
+  C.brand = { name: 'fufu', home: 'set', lead: 'Open the parts of fufu in 3D, see how each one works, then set up your own fufu.', ask: 'Tap a part in the picture, or press a button.', back: 'First page', units: (n) => `${n} parts and 1 big build`, won: 'You opened and built every part.',
+    links: [{ n: 'Sample day', d: 'Try a lesson on fufu, in English, Kannada or Hindi. A guide helps you the first time.', c: '#d9482f', href: '../fufu-sim/index.html' }, { n: 'Teacher section', d: 'Using fufu, Phonics and Maths, for teachers.', c: '#12805f', page: 'teacher' }],
+    // the client's list of 30-Dec-2026: nothing opens yet, videos come later
+    pages: { teacher: { n: 'Teacher section', t: 'These videos for teachers are coming soon.', soon: 'Coming soon', list: [['Using fufu', ['Know the parts', 'How lessons are arranged', 'The teacher laptop', 'How to help learners']], ['Phonics', [1, 2, 3, 4, 5].map((i) => 'Phonics Spiral ' + i)], ['Maths', [1, 2, 3, 4, 5].map((i) => 'Maths Spiral ' + i)]] } } };
   F.COL = { red: '#d3222a', green: '#4c9a2a', blue: '#2f6bdc', sun: '#ffc21f', mint: '#21a883', grape: '#7d5bd6', grey: '#c9ccd3' };
   /* the ground of the stickers: vowels, consonants, letter teams, word parts, signs, numbers */
   const TONE = { v: '#ffd3a1', c: '#cfe1fb', two: '#c4ecd2', part: '#e3d4fa', op: '#fbcbd3', n: '#fdeea6' }; F.TONE = TONE;

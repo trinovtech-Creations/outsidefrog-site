@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>fufu in 3D: a sample day | Outside Frog</title>
-<meta name="description" content="Try one sample day of fufu in 3D, in English, Kannada and Hindi: a story, questions, building with cubes and speaking.">
+<meta name="description" content="Try one sample concept of fufu in 3D, in English, Kannada and Hindi: learn, practice and recap, with a guide for your first time.">
 <link rel="icon" type="image/png" sizes="512x512" href="../favicon-of.png"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-of-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -87,6 +87,19 @@ summary{cursor:pointer;font-weight:800;font-size:16px;min-height:30px}
 #parts button{min-height:48px;border:1.5px solid var(--line);border-radius:11px;background:var(--paper);font-weight:800;line-height:1.15;padding:3px}
 #parts button span{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
 #parts button[aria-current]{background:var(--blue);border-color:var(--blue);color:#fff}#parts button[aria-current] span{color:#fff}
+/* Guide me: the box stays on top while the panel moves under it */
+.guide{position:sticky;top:0;z-index:3;border:2.5px solid var(--orange);background:#fff;box-shadow:0 6px 18px rgba(20,24,31,.14);padding:8px 14px 12px}
+.guide p{margin:2px 0 0;font-size:16.5px;line-height:1.42;font-weight:600}.guide .b{margin-top:10px}
+.gh{display:flex;align-items:center;justify-content:space-between;gap:10px}.gh small{font-size:13px;font-weight:700;color:var(--orange)}
+.gs{border:0;background:none;min-height:44px;padding:0 4px;font-weight:700;font-size:13.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.guided #ctx .small{display:none}
+@keyframes blink{0%,100%{box-shadow:0 0 0 3px var(--orange)}50%{box-shadow:0 0 0 7px rgba(226,84,27,.28)}}
+aside .blink{box-shadow:0 0 0 3px var(--orange);animation:blink .95s ease-in-out infinite;position:relative;z-index:1}
+aside .blink:not(.pri):not(.ok){background:var(--osoft);border-color:var(--orange)}
+#start{inset:0;margin:auto;width:min(92%,480px);height:max-content;padding:20px 22px 22px;border-radius:20px;text-align:center;box-shadow:0 12px 34px rgba(20,24,31,.2)}
+#start h2{margin:0 0 12px;font:800 23px/1.2 var(--txt);letter-spacing:-.02em}
+#start div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#start .b{padding:12px 12px 13px;font-size:18px;line-height:1.25}#start .b span{display:block;margin-top:4px;font-size:13.5px;font-weight:600;line-height:1.35}
 .buy2{border:2px solid var(--orange);background:var(--osoft)}
 .buy2 h3{font:800 19px/1.2 var(--txt);margin:0 0 6px}
 .buy2 p{margin:0 0 8px}
@@ -120,7 +133,10 @@ kbd{font:700 12px Inter;border:1px solid var(--line);border-radius:5px;padding:0
   aside{border-left:1px solid var(--line);padding:10px 12px 20px}
   .hint{display:none}
 }
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:980px),(max-height:560px){#start{padding:12px 14px 14px}#start h2{font-size:19px;margin-bottom:9px}#start .b{padding:10px 8px;font-size:16.5px}#start .b span{font-size:12.5px}}
+@media(max-width:639px),(max-height:560px){.guide{padding:2px 12px 10px}.guide p{font-size:15px;line-height:1.36;margin:0}}
+@media(max-height:560px) and (orientation:landscape){.guide p{font-size:14px}.gs{min-height:40px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}aside .blink{animation:none;box-shadow:0 0 0 5px var(--orange)}}
 </style>
 </head>
 <body data-mode="off">
@@ -137,10 +153,12 @@ kbd{font:700 12px Inter;border:1px solid var(--line);border-radius:5px;padding:0
     <canvas id="cv"></canvas>
     <button class="ov" id="view" hidden>Reset view</button>
     <div class="ov hint">Drag to turn · pinch or scroll to zoom</div>
+    <div class="ov" id="start" role="group" aria-label="How do you want to begin?" hidden><h2>How do you want to begin?</h2><div><button class="b pri" data-g="guide">Guide me<span>New to fufu? One lesson, step by step, about 5 minutes</span></button><button class="b" data-g="free">Play freely<span>All the days, with every question</span></button></div></div>
     <div class="ov" id="toast" role="status" aria-live="polite"></div>
     <div id="load"><div><b>fu<i>fu</i></b>Setting up the desk…</div></div>
   </section>
   <aside>
+    <section class="card guide" id="guide" aria-live="polite" aria-label="Guide me" hidden></section>
     <section class="card now" id="now" aria-live="polite"></section>
     <section class="card" id="ctx" aria-label="Your answer" hidden></section>
     <section class="card" id="keys" aria-label="fufu buttons">
@@ -160,7 +178,7 @@ kbd{font:700 12px Inter;border:1px solid var(--line);border-radius:5px;padding:0
       </div>
     </section>
     <details class="card" id="jump" hidden><summary>Go to any part of the day</summary><div id="parts"></div></details>
-    <section class="card buy2"><h3>See fufu with your learners</h3><p>This is one sample day. With the real fufu, learners hold the cubes in their hands.</p><p style="margin:0">Write to us: <a href="mailto:contact@paperball.academy?subject=Request%20a%20demo%20%C2%B7%20fufu">contact@paperball.academy</a> · <a href="tel:+919008855987" style="white-space:nowrap">+91 90088 55987</a></p></section>
+    <section class="card buy2"><h3>See fufu with your learners</h3><p>This is one sample concept. With the real fufu, learners hold the cubes in their hands.</p><p style="margin:0">Write to us: <a href="mailto:contact@paperball.academy?subject=Request%20a%20demo%20%C2%B7%20fufu">contact@paperball.academy</a> · <a href="tel:+919008855987" style="white-space:nowrap">+91 90088 55987</a></p></section>
     <footer class="note">Keyboard: arrows, <kbd>Enter</kbd> OK, <kbd>1</kbd>–<kbd>4</kbd> dot buttons, <kbd>Space</kbd> play and pause, <kbd>R</kbd> repeat, <kbd>+</kbd> <kbd>−</kbd> volume, <kbd>P</kbd> power. Nothing is stored and the microphone is not used. <a href="../fufu-lab/index.html">The short cube demo</a></footer>
   </aside>
 </main>
@@ -169,6 +187,7 @@ kbd{font:700 12px Inter;border:1px solid var(--line);border-radius:5px;padding:0
 <script src="../soco-sim/OrbitControls.js"></script>
 <script src="kit-models.js"></script>
 <script src="day-data.js"></script>
-<script src="sim.js"></script>
+<script src="guide-data.js?v=30dec"></script>
+<script src="sim.js?v=30dec"></script>
 </body>
 </html>
