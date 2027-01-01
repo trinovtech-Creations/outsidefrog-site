@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Build real circuits with the SoCo kit in 3D: place the parts, join the wires, write a program and press Run.">
+<meta name="theme-color" content="#1a2232">
+<title>SoCo Studio</title>
+<link rel="icon" type="image/png" sizes="512x512" href="../favicon-of.png"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-of-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../soco-class/fonts.css">
+<link rel="stylesheet" href="program/editor.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<canvas id="cv" aria-label="The desk with the breadboard and the Controller"></canvas>
+
+<header id="top">
+  <button id="bProjects" type="button"><svg viewBox="0 0 24 24"><path d="M4 6h3v3H4zM4 15h3v3H4zM11 7.5h9M11 16.5h9"/></svg><span>Projects</span></button>
+  <button id="bUndo" type="button" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Undo</span></button>
+  <button id="bRun" type="button"><svg viewBox="0 0 24 24"><path class="go" d="M8 5l11 7-11 7z"/><path class="halt" d="M7 7h10v10H7z"/></svg><span>Run</span></button>
+  <button id="bProg" type="button"><svg viewBox="0 0 24 24"><path d="M4 5h11v5H4zM8 14h12v5H8zM4 10v6.5h4"/></svg><span>Program</span></button>
+  <button id="bCam" type="button"><svg viewBox="0 0 24 24"><path d="M7 12V6.5a1.5 1.5 0 0 1 3 0V11M10 11V4.5a1.5 1.5 0 0 1 3 0V11M13 11V5.5a1.5 1.5 0 0 1 3 0V12M16 12V8.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L7 13.5"/></svg><span>My hand</span></button>
+  <button id="bMore" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></button>
+</header>
+
+<section id="coach" aria-live="polite" hidden></section>
+<div id="cards" role="status"></div>
+
+<div id="low">
+  <div id="meter" hidden></div>
+  <div id="item" hidden></div>
+  <div id="sensors" hidden></div>
+</div>
+<div id="dock">
+  <div id="colours" role="group" aria-label="Colour of the wire" hidden></div>
+  <div id="tools" role="group" aria-label="Tools">
+    <button type="button" data-tool="move" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M6 3l13 9-6 1.3L10 19z"/></svg><span>Move</span></button>
+    <button type="button" data-tool="wire" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 20v-5M19 20v-5M5 15C5 2 19 2 19 15"/></svg><span>Wire</span></button>
+    <button type="button" data-tool="meter" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0zM12 18l4-6"/></svg><span>Measure</span></button>
+    <button type="button" id="bView"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>View</span></button>
+  </div>
+  <div id="tray" role="group" aria-label="Parts. Drag one onto the breadboard"></div>
+</div>
+
+<aside id="panel" aria-labelledby="pTitle" hidden>
+  <div id="pHead"><h2 id="pTitle"></h2><button id="pClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="pBody"></div>
+  <div id="ed" hidden></div>
+</aside>
+
+<button id="bMute" type="button" hidden><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<div id="hand" hidden>
+  <div id="hTop"><button id="hPanels" type="button">Show panels</button><button id="hOff" type="button">Camera off</button></div>
+  <p id="hStep" role="status"></p>
+  <button id="hUndo" class="big" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Undo</span></button>
+  <div id="hCtl"></div>
+  <button id="hRun" class="big" type="button"><svg viewBox="0 0 24 24"><path class="go" d="M8 5l11 7-11 7z"/><path class="halt" d="M7 7h10v10H7z"/></svg><span>Run</span></button>
+</div>
+<button id="hFull" type="button" hidden>Full size</button>
+<div id="cam"><video id="vid" playsinline muted></video><canvas id="marks"></canvas><div id="see">No hand seen</div></div>
+<canvas id="loupe" width="264" height="264" aria-hidden="true"></canvas>
+<div id="flash" role="status"></div>
+<div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askT" hidden><div><p id="askT"></p><div id="askB"></div></div></div>
+<div id="dot" aria-hidden="true"></div>
+<div id="load">Loading the SoCo kit…</div>
+
+<script src="../soco-class/three.min.js"></script>
+<script src="../soco-class/models.js"></script>
+<script src="../soco-class/stage.js"></script>
+<script src="engine/solver.js"></script>
+<script src="engine/parts.js"></script>
+<script src="engine/board.js"></script>
+<script src="engine/sim.js"></script>
+<script src="program/lang.js"></script>
+<script src="program/codegen.js"></script>
+<script src="program/editor.js"></script>
+<script src="wiring.js"></script>
+<script src="core.js"></script>
+<script src="projects.js"></script>
+<script src="../hand/gesture.js?v=2"></script>
+<script src="marks.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>
