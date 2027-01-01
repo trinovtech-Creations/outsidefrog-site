@@ -52,6 +52,8 @@
     depthGain: 1.4,        // how strongly the distance of the hand zooms
     depthStillMs: 450,     // distance steady this long: the zoom is over, turning works again
     matchDist: 0.25,       // how far a wrist may jump between frames and still be "the same hand"
+    hands: 0,              // 1: one hand, all others are ignored. 2: two hands hold the part (turn and zoom), one hand
+                           // alone only points and pinches. 0: one hand does everything, two pinches also zoom
     maxFps: 30,
     aspect: 4 / 3,         // camera width / height; set from the real camera
     filter: { minCutoff: 1.2, beta: 4, dCutoff: 1 } // One Euro smoothing
@@ -116,7 +118,7 @@
   // ---- Recogniser memory ---------------------------------------------------
   var onEvent = function () {};
   var delegateUsed = null; // 'GPU' or 'CPU' once the model is loaded
-  var state, tracks, nextId, primaryId, pinchActive, lastPinchPos, zoomF, lastZoom,
+  var state, tracks, nextId, primaryId, pinchActive, lastPinchPos, zoomF, lastZoom, holdF, lastHold,
     sizeF, depthAt, depthOn, depthLast, depthRef, depthT,
     palmF, lastPalm, lastRaw, history, pending, lastSwipeT, holdPose, holdSince, holdFired, badSince, lastPoseT, lostSince;
 
@@ -128,7 +130,7 @@
     if (api) api.state = state;
     tracks = []; nextId = 1; primaryId = null;
     pinchActive = false; lastPinchPos = null;
-    zoomF = null; lastZoom = null;
+    zoomF = null; lastZoom = null; holdF = null; lastHold = null;
     lastSwipeT = -1e9; lastPoseT = {}; lostSince = null;
     resetMotion(); resetHold();
   }
@@ -161,8 +163,9 @@
     return out;
   }
 
-  function endPinch(t) {
-    if (pinchActive) emit({ type: 'pinchend', x: lastPinchPos.x, y: lastPinchPos.y }, t);
+  // cancelled: the finger was not lifted, a second hand came in: it must not count as a press
+  function endPinch(t, cancelled) {
+    if (pinchActive) emit({ type: 'pinchend', x: lastPinchPos.x, y: lastPinchPos.y, cancelled: !!cancelled }, t);
     pinchActive = false;
   }
 
@@ -176,6 +179,10 @@
       if (t - lostSince < config.lostGraceMs) return;
     } else lostSince = null;
     var list = match(hands);
+    if (config.hands === 1 && list.length > 1) { // keep the hand we already follow
+      var keep = list.filter(function (e) { return e.track.id === primaryId; })[0] || list[0];
+      list = [keep];
+    }
 
     if (list.length !== state.count) { state.count = list.length; emit({ type: 'hand', count: list.length }, t); }
 
@@ -217,7 +224,7 @@
     // Two hands both pinching: zoom.
     var pinchers = list.filter(function (e) { return e.track.pinching; });
     if (list.length >= 2 && pinchers.length >= 2) {
-      endPinch(t);
+      endPinch(t, true);
       pinchers.forEach(function (e) { e.track.blocked = true; }); // no drag after zoom until released
       var a = mid(pinchers[0].hand.landmarks[4], pinchers[0].hand.landmarks[8]);
       var b = mid(pinchers[1].hand.landmarks[4], pinchers[1].hand.landmarks[8]);
@@ -225,11 +232,17 @@
       var d = zoomF.filter(dist(a, b), t);
       if (lastZoom) emit({ type: 'zoom', factor: d / lastZoom }, t);
       lastZoom = d;
+      if (config.hands === 2) { // both hands hold the part: moving them together turns it
+        if (!holdF) holdF = new Filter2();
+        var c2 = screen(mid(a, b)), hp = holdF.filter(c2.x, c2.y, t);
+        if (lastHold) emit({ type: 'rotate', dx: hp.x - lastHold.x, dy: hp.y - lastHold.y }, t);
+        lastHold = hp;
+      }
       state.mode = 'zoom';
       resetMotion(); resetHold();
       return;
     }
-    zoomF = null; lastZoom = null;
+    zoomF = null; lastZoom = null; holdF = null; lastHold = null;
 
     // One hand pinching: press / drag / release.
     if (prim.track.pinching && !prim.track.blocked) {
@@ -246,7 +259,7 @@
     if (!prim.track.pinching) prim.track.pinchF = new Filter2();
 
     // One open palm: rotate, or swipe when fast.
-    if (list.length === 1 && prim.info.pose === 'open') {
+    if (list.length === 1 && prim.info.pose === 'open' && config.hands !== 2) {
       state.mode = 'rotate';
       var c = { x: 0, y: 0 };
       [0, 5, 9, 13, 17].forEach(function (k) { c.x += L[k].x / 5; c.y += L[k].y / 5; });
@@ -345,7 +358,7 @@
     if (workerReady) return workerReady;
     delegateUsed = 'CPU';
     workerReady = new Promise(function (ok, no) {
-      worker = new Worker(new URL('gesture-worker.js', scriptURL).href);
+      worker = new Worker(new URL('gesture-worker.js?v=2', scriptURL).href);
       worker.onmessage = function (e) {
         var m = e.data;
         if (m.ready) { ok(); return; }
@@ -390,7 +403,7 @@
     if (video.videoWidth && video.videoHeight) config.aspect = video.videoWidth / video.videoHeight;
     root.createImageBitmap(video).then(function (picture) {
       if (!worker || !state.running) { picture.close(); busy = false; return; }
-      worker.postMessage({ picture: picture, t: now, holding: pinchActive }, [picture]);
+      worker.postMessage({ picture: picture, t: now, holding: pinchActive, hands: config.hands }, [picture]);
     }, function () { busy = false; });
   }
 

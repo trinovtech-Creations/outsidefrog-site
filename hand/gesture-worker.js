@@ -16,9 +16,10 @@ onmessage = async (e) => {
   }
   try {
     clock = Math.max(clock + 1, m.t); const t0 = performance.now(); let r;
+    if (m.hands === 1) mode = 1;
     if (mode === 1) {
       r = solo.detectForVideo(m.picture, clock);
-      if (duo && r.landmarks.length && !m.holding && m.t - lastLook > 800) { lastLook = m.t; const two = duo.detectForVideo(m.picture, clock); if (two.landmarks.length > 1) { mode = 2; twoAt = m.t; r = two; } }
+      if (duo && m.hands !== 1 && r.landmarks.length && (m.hands === 2 || !m.holding) && m.t - lastLook > (m.hands === 2 ? 450 : 800)) { lastLook = m.t; const two = duo.detectForVideo(m.picture, clock); if (two.landmarks.length > 1) { mode = 2; twoAt = m.t; r = two; } }
     } else {
       r = duo.detectForVideo(m.picture, clock);
       if (r.landmarks.length > 1) twoAt = m.t; else if (m.t - twoAt > 400) { mode = 1; lastLook = m.t; }

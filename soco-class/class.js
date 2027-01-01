@@ -88,7 +88,7 @@
   ctl.addEventListener('start', () => { moved = true; fly = null; stage.classList.add('used'); });
   $('#reset').addEventListener('click', () => { moved = false; S.flip = 0; place(false); });
   $('#flip') && $('#flip').addEventListener('click', () => { S.flip = S.flip ? 0 : 1; moved = false; place(false); });
-  function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const was = pad; pad = w >= 700 && h >= 400 && !opt.has('bare') ? Math.round(Math.max(225, Math.min(330, w * 0.27))) : 0; document.body.classList.toggle('side', !!pad); stage.style.setProperty('--pad', pad + 'px'); if (pad) cam.setViewOffset(w, h, -pad / 2, 0, w, h); else cam.clearViewOffset(); if (!!was !== !!pad) seat(); if (S.p && S.phase === 'build' && !S.finished) spread(); if (!moved) place(true); }
+  function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const was = pad; pad = w >= 700 && h >= 400 && !opt.has('bare') && !document.body.classList.contains('handfull') ? Math.round(Math.max(225, Math.min(330, w * 0.27))) : 0; document.body.classList.toggle('side', !!pad); stage.style.setProperty('--pad', pad + 'px'); if (pad) cam.setViewOffset(w, h, -pad / 2, 0, w, h); else cam.clearViewOffset(); if (!!was !== !!pad) seat(); if (S.p && S.phase === 'build' && !S.finished) spread(); if (!moved) place(true); }
 
   /* ---------- lesson state ---------- */
   const S = { view: 'home', lv: null, id: null, p: null, phase: '', k: 0, done: {}, vals: {}, finished: false, wrong: 0, flip: 0, fl: 0, since: 0 };
