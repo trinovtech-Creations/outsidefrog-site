@@ -54,6 +54,10 @@
     matchDist: 0.25,       // how far a wrist may jump between frames and still be "the same hand"
     hands: 0,              // 1: one hand, all others are ignored. 2: two hands hold the part (turn and zoom), one hand
                            // alone only points and pinches. 0: one hand does everything, two pinches also zoom
+    touch: false,          // true: the hand works like a finger on a touch screen. Fingers apart: only the dot moves.
+                           // Finger and thumb together: the finger is on the glass. Two hands pinching: zoom. No open-hand
+                           // turning or zooming, no swipe, no fist: a hand that only moves changes nothing
+    pinchEndFrames: 2,     // touch: the fingers must be apart this many pictures, so that one bad picture drops nothing
     maxFps: 30,
     aspect: 4 / 3,         // camera width / height; set from the real camera
     filter: { minCutoff: 1.2, beta: 4, dCutoff: 1 } // One Euro smoothing
@@ -83,6 +87,9 @@
     return Math.sqrt(dx * dx + dy * dy);
   }
   function screen(p) { return { x: 1 - p.x, y: p.y }; } // mirror like a selfie
+  // touch: the dot hangs between the index knuckle and the finger tips. It stays put while the fingers close, where a
+  // finger tip alone would slide off the button just before the press.
+  function anchor(L) { return screen(mid(L[5], mid(L[4], L[8]))); }
   function mid(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
 
   var FINGERS = [[6, 8], [10, 12], [14, 16], [18, 20]]; // [middle joint, tip] of index..pinky
@@ -209,17 +216,20 @@
       var i = e.info, tr = e.track;
       if (!tr.pinching) {
         if (i.pinchRatio < config.pinchStart && i.reach > config.pinchReach) tr.pinching = true;
+        tr.apart = 0;
       } else if (i.pinchRatio > config.pinchEnd) {
-        tr.pinching = false; tr.blocked = false;
-      }
+        tr.apart = (tr.apart || 0) + 1;
+        if (!config.touch || tr.apart >= config.pinchEndFrames) { tr.pinching = false; tr.blocked = false; }
+      } else tr.apart = 0;
     });
     state.hands.forEach(function (h, k) { h.pinching = list[k].track.pinching; h.primary = list[k] === prim; });
 
     // Pointer: index fingertip of the main hand, smoothed.
     var L = prim.hand.landmarks;
-    var p = prim.track.pointF.filter(1 - L[8].x, L[8].y, t);
+    var tip = config.touch ? anchor(L) : screen(L[8]);
+    var p = prim.track.pointF.filter(tip.x, tip.y, t);
     state.pointer = p;
-    emit({ type: 'point', x: p.x, y: p.y }, t);
+    emit({ type: 'point', x: p.x, y: p.y, gap: prim.info.pinchRatio }, t);
 
     // Two hands both pinching: zoom.
     var pinchers = list.filter(function (e) { return e.track.pinching; });
@@ -232,7 +242,7 @@
       var d = zoomF.filter(dist(a, b), t);
       if (lastZoom) emit({ type: 'zoom', factor: d / lastZoom }, t);
       lastZoom = d;
-      if (config.hands === 2) { // both hands hold the part: moving them together turns it
+      if (config.hands === 2 && !config.touch) { // both hands hold the part: moving them together turns it
         if (!holdF) holdF = new Filter2();
         var c2 = screen(mid(a, b)), hp = holdF.filter(c2.x, c2.y, t);
         if (lastHold) emit({ type: 'rotate', dx: hp.x - lastHold.x, dy: hp.y - lastHold.y }, t);
@@ -247,7 +257,7 @@
     // One hand pinching: press / drag / release.
     if (prim.track.pinching && !prim.track.blocked) {
       var m = screen(mid(L[4], L[8]));
-      var q = prim.track.pinchF.filter(m.x, m.y, t);
+      var q = config.touch ? p : prim.track.pinchF.filter(m.x, m.y, t); // touch: the same point as before the press, no jump
       lastPinchPos = q;
       emit({ type: pinchActive ? 'pinchmove' : 'pinchstart', x: q.x, y: q.y }, t);
       pinchActive = true;
@@ -259,7 +269,7 @@
     if (!prim.track.pinching) prim.track.pinchF = new Filter2();
 
     // One open palm: rotate, or swipe when fast.
-    if (list.length === 1 && prim.info.pose === 'open' && config.hands !== 2) {
+    if (list.length === 1 && prim.info.pose === 'open' && config.hands !== 2 && !config.touch) {
       state.mode = 'rotate';
       var c = { x: 0, y: 0 };
       [0, 5, 9, 13, 17].forEach(function (k) { c.x += L[k].x / 5; c.y += L[k].y / 5; });
@@ -318,6 +328,7 @@
 
     // Thumbs up / fist held still for a moment: fire once per hold.
     var pose = prim.info.pose;
+    if (config.touch && pose === 'fist') pose = 'other';
     if (pose === holdPose) badSince = null;
     else {
       if (badSince === null) badSince = t;
